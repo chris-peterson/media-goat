@@ -450,18 +450,11 @@ function renderMatrix() {
   const ghosts = ghostPlan(decades, criteria);
   grid.style.setProperty('--cols', Math.max(criteria.length + ghosts.columns.length, 1));
   const kids = [el('span', { class: 'col-head', 'aria-hidden': 'true' })];
-  for (const c of criteria) {
-    const keep = decades.filter((d) => ghosts.cells.get(spotKey(d, c)));
-    kids.push(el('span', { class: 'col-head', role: 'columnheader' }, c,
-      keep.length > 1 ? el('button', { type: 'button', class: 'keep-all', onclick: () => keepColumn(c, keep.map((d) => [d, ghosts.cells.get(spotKey(d, c))])) }, `Keep ${keep.length}`) : null));
-  }
+  for (const c of criteria) kids.push(el('span', { class: 'col-head', role: 'columnheader' }, c));
   for (const s of ghosts.columns) {
-    const picks = decades.map((d) => [d, ghosts.cells.get(spotKey(d, s.criterion))]).filter(([, e]) => e);
     kids.push(el('span', { class: 'col-head suggested', role: 'columnheader' },
       el('span', { class: 'name' }, s.criterion),
-      el('span', { class: 'acts' },
-        el('button', { type: 'button', onclick: () => addCriterion(s.criterion) }, '+ Add'),
-        picks.length ? el('button', { type: 'button', onclick: () => addCriterion(s.criterion, picks) }, `+ Add with ${picks.length}`) : null)));
+      el('span', { class: 'acts' }, el('button', { type: 'button', onclick: () => addCriterion(s.criterion) }, '+ Add'))));
   }
   decades.forEach((d, i) => {
     // DISPLAY-07: mark the turn of a century so '00s doesn't read as before '90s.
@@ -606,13 +599,11 @@ const playsText = (n) => (n ? `${n.toLocaleString()} ${n === 1 ? 'play' : 'plays
 // SUGGEST-03: a title from TMDb says so; one from the library shows its plays.
 const ghostSub = (e) => [e.artist ?? yearText(e), e.source === 'tmdb' ? 'TMDb' : playsText(e.plays)].filter(Boolean).join(' · ');
 
-/** EMBY-12: an empty cell showing the library's suggestion; take it, or choose another. */
+/** EMBY-12/13: an empty cell showing a suggestion; it opens the add panel like any empty cell. */
 function ghostCell(attrs, decade, criterion, e) {
-  return el('div', { ...attrs, class: 'cell empty ghost', 'aria-label': `${criterion}, ${decadeLong(decade)}: empty, suggested ${e.title}` },
-    el('button', { type: 'button', class: 'take', tabindex: '-1', 'aria-label': `Keep ${e.title}`, dataset: { act: 'take' } },
-      thumb(e),
-      el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e)))),
-    el('button', { type: 'button', class: 'other', tabindex: '-1', 'aria-label': 'Other titles', title: 'Other titles', dataset: { act: 'other' } }, '⋯'));
+  return el('button', { ...attrs, class: 'cell empty hinted', 'aria-label': `${criterion}, ${decadeLong(decade)}: empty, suggested ${e.title}` },
+    thumb(e),
+    el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
 }
 
 /** EMBY-14: a cell of a suggested column; it isn't part of the matrix until the column is added. */
@@ -623,48 +614,10 @@ function suggestedCell(decade, criterion, e) {
     el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
 }
 
-/** EMBY-13: a suggested title becomes the cell's GOAT. */
-async function takeGhost(decade, criterion) {
-  const { decades, criteria } = axes();
-  const e = ghostPlan(decades, criteria).cells.get(spotKey(decade, criterion));
-  if (!e) return openAdd({ media: state.view, decade, criterion });
-  state.cellCtx = { media: state.view, decade, criterion };
-  await add(await prepare(e), 1);
-}
-
-/** EMBY-13/15: take a column's suggestions in one go; Undo takes them all back out. */
-async function keepColumn(criterion, picks) {
-  const m = state.view;
-  const kept = [];
-  try {
-    for (const [d, e] of picks) {
-      state.cellCtx = { media: m, decade: d, criterion };
-      state.profile = await api('POST', cellUrlFor(m, d, criterion), { item: await prepare(e), rank: 1 });
-      kept.push(d);
-    }
-  } catch (err) {
-    toast(err.message, { error: true });
-  }
-  await refresh();
-  if (!kept.length) return;
-  toast(`Kept ${kept.length} in ${criterion}`, {
-    action: {
-      label: 'Undo',
-      run: () => mutate(async () => {
-        let p;
-        for (const d of kept) p = await api('DELETE', `${cellUrlFor(m, d, criterion)}/1`);
-        return p;
-      }, `Took ${kept.length} back out of ${criterion}`),
-    },
-  });
-}
-
-/** EMBY-15: a suggested column joins the matrix, keeping its suggestions when asked. */
-async function addCriterion(name, picks) {
-  const ok = await mutate(() => api('POST', `/api/profiles/${enc(state.profile.id)}/matrix/${state.view}/criteria`, { op: 'add', name }), picks ? null : `Added ${name}`);
-  if (!ok) return;
-  ensureFocus();
-  if (picks?.length) await keepColumn(name, picks);
+/** EMBY-15: a suggested column joins the matrix. */
+async function addCriterion(name) {
+  const ok = await mutate(() => api('POST', `/api/profiles/${enc(state.profile.id)}/matrix/${state.view}/criteria`, { op: 'add', name }), `Added ${name}`);
+  if (ok) ensureFocus();
 }
 
 $('#suggestions').addEventListener('click', () => {
@@ -728,9 +681,7 @@ grid.addEventListener('keydown', (ev) => {
   if (!state.focus || !decades.length) return;
   if (ev.key === 'Enter' || ev.key === ' ') {
     ev.preventDefault();
-    const { decade, criterion } = state.focus;
-    if (ev.target.closest?.('.cell')?.classList.contains('ghost')) takeGhost(decade, criterion);
-    else openCell(decade, criterion);
+    openCell(state.focus.decade, state.focus.criterion);
     return;
   }
   const mv = moves[ev.key];
@@ -752,9 +703,6 @@ grid.addEventListener('click', (ev) => {
   const decade = Number(b.dataset.decade);
   const { criterion } = b.dataset;
   setFocus(decade, criterion);
-  const act = ev.target.closest('[data-act]')?.dataset.act;
-  if (act === 'take') return takeGhost(decade, criterion);
-  if (act === 'other') return openAdd({ media: state.view, decade, criterion });
   openCell(decade, criterion);
 });
 
@@ -967,13 +915,23 @@ async function add(item, rank) {
   }
 }
 
-// DISPLAY-09: any panel closes on a click outside it, as well as on Escape.
-document.addEventListener('click', (ev) => {
+// DISPLAY-09: any panel closes on a click outside it, as well as on Escape. Both
+// the press and the release must land outside: a press inside that ends outside
+// (selecting text in a field, a number spinner, a field's autofill list) fires
+// its click on the dialog itself, with the pointer past its edge.
+const outsideDialog = (ev) => {
   const d = ev.target;
-  if (!(d instanceof HTMLDialogElement) || !d.open) return;
+  if (!(d instanceof HTMLDialogElement) || !d.open) return null;
   const r = d.getBoundingClientRect();
   const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
-  if (!inside) d.close();
+  return inside ? null : d;
+};
+let pressedOutside = null;
+document.addEventListener('pointerdown', (ev) => { pressedOutside = outsideDialog(ev); });
+document.addEventListener('click', (ev) => {
+  const d = outsideDialog(ev);
+  if (d && d === pressedOutside) d.close();
+  pressedOutside = null;
 });
 
 // ---- matrix editor (MATRIX-02/03/04) ----------------------------------------------

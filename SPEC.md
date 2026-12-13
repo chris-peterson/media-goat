@@ -182,7 +182,7 @@ Where consecutive decade rows fall in different centuries, the system shall mark
 When the pointer moves onto a cell or a GOAT, the system shall mark it as focused without opening it, and without changing the hero, the bar or the background.
 
 #### `DISPLAY-09`
-When the user opens an empty cell, the system shall offer a compact add panel. The system shall close any panel when the user clicks outside it or presses Escape.
+When the user opens an empty cell, the system shall offer a compact add panel. The system shall close any panel when the user presses Escape, or presses and releases the pointer outside it; a press that starts inside the panel shall not close it, wherever it ends.
 
 #### `DISPLAY-10`
 When a pick becomes a cell's GOAT, the system shall play a short celebration with the goat mascot beside it. Where the user prefers reduced motion, the system shall highlight the new GOAT once instead.
@@ -266,13 +266,13 @@ The system shall reach Emby only from the server, and shall never send the Emby 
 Where Emby is configured and suggestions are on, an empty cell whose criterion names a library genre shall show the library's most-played title of that genre from the cell's decade, passing over titles already in that decade's row.
 
 #### `EMBY-13`
-When the user keeps a suggested title, the system shall add it as the cell's GOAT; keeping a column's suggestions adds each, and one undo takes them all back out.
+When the user opens an empty cell that shows a suggested title, the system shall offer the add panel, as for any empty cell.
 
 #### `EMBY-14`
 Where Emby is configured and suggestions are on, the matrix shall show suggested criteria as columns after its own: library genres it lacks with titles in all of its decades or all but one, those played most evenly across its decades first, each discounted by the titles it shares with the suggestions ahead of it.
 
 #### `EMBY-15`
-When the user adds a suggested criterion, the system shall add it to the matrix, with that column's suggested titles kept if the user asks.
+When the user adds a suggested criterion, the system shall add it to the matrix with its cells empty.
 
 #### `EMBY-16`
 The user shall be able to turn suggestions off and on; the choice persists on that device.
@@ -293,7 +293,7 @@ Where Emby and TMDb both suggest a title for a cell, the system shall show Emby'
 Where TMDb is configured and suggestions are on, the movie and TV matrices shall show TMDb genres they lack as suggested criteria, after any from Emby and up to six in all, ranked and discounted as EMBY-14 ranks Emby's, with votes in place of plays.
 
 #### `SUGGEST-05`
-The user shall be able to keep a TMDb suggestion, or a column of them, as EMBY-13 and EMBY-15 describe for Emby's.
+An empty cell showing a TMDb suggestion, and a TMDb suggested criterion, shall behave as EMBY-13 and EMBY-15 describe for Emby's.
 
 #### `SUGGEST-06`
 Where TMDb is configured, the add panel for a movie or TV cell shall list TMDb's most-voted titles from the cell's decade before anything is typed: those of the criterion's genre or keyword when it matches one, otherwise the decade's, narrowed by the search text.
