@@ -17,7 +17,16 @@ before(async () => {
   const providers = {
     cache,
     tmdb: { name: 'tmdb', configured: false },
-    musicbrainz: { name: 'musicbrainz', configured: true, search: async () => { throw new Error('offline'); } },
+    musicbrainz: {
+      name: 'musicbrainz',
+      configured: true,
+      search: async () => { throw new Error('offline'); },
+      about: async () => { throw new Error('offline'); },
+      album: async (mbid) => {
+        if (mbid !== 'rg-songs') throw new Error('MusicBrainz 404');
+        return { kind: 'album', mbid, title: 'Songs in the Key of Life', artist: 'Stevie Wonder', year: 1976 };
+      },
+    },
   };
   server = createServer({ dir, providers });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -107,6 +116,21 @@ test('TITLE-02/05: a title page lists every cell holding it, even with no provid
   assert.equal(jill.rank, 1);
   assert.match(body.reason, /TMDb/);
   assert.equal((await api('GET', '/api/title?media=movie&key=tmdb%3A1')).status, 404);
+});
+
+test('TITLE-08: a suggested title nobody holds still has a page, from its suggestion or its id', async () => {
+  const seed = encodeURIComponent(JSON.stringify({ title: 'Kind of Blue', artist: 'Miles Davis', year: 1959, mbid: 'rg-kob', kind: 'album', listens: 400000 }));
+  const seeded = await api('GET', `/api/title?media=music&key=mbid%3Arg-kob&about=0&item=${seed}`);
+  assert.equal(seeded.status, 200);
+  assert.deepEqual([seeded.body.item.title, seeded.body.item.artist, seeded.body.item.year], ['Kind of Blue', 'Miles Davis', 1959]);
+  assert.equal(seeded.body.item.listens, undefined, 'only entry fields');
+  assert.deepEqual(seeded.body.appearances, []);
+  const byId = await api('GET', '/api/title?media=music&key=mbid%3Arg-songs&about=0');
+  assert.equal(byId.status, 200);
+  assert.equal(byId.body.item.title, 'Songs in the Key of Life');
+  // A seed for another title doesn't vouch for this one, and an id no provider knows has no page.
+  assert.equal((await api('GET', `/api/title?media=music&key=mbid%3Arg-other&item=${seed}`)).status, 404);
+  assert.equal((await api('GET', '/api/title?media=movie&key=tmdb%3A1&item=%7Bnot%20json')).status, 404);
 });
 
 test('TITLE-05: about=0 answers from stored data without asking a provider', async () => {

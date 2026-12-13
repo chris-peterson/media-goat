@@ -121,6 +121,12 @@ body.moved .bar { background: color-mix(in oklab, var(--ink) 88%, transparent); 
   transition: opacity 200ms var(--ease);
 }
 body.scrolled[data-view="title"] .now { opacity: 1; }
+/* DISPLAY-13: the vibes that are on read as a refinement of the section beside them. */
+.bar-vibes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.bar-vibes[hidden] { display: none; }
+.bar-vibes .chip { display: inline-flex; align-items: baseline; gap: 0.45em; padding: 0.2em 0.55em 0.2em 0.8em; font: 600 var(--step--1)/1.2 var(--text); }
+.bar-vibes .x { font-size: 1.1em; line-height: 1; opacity: 0.6; }
+.bar-vibes .chip:hover .x { opacity: 1; }
 /* Sections read as a line of words, Movies | TV | Music; the current one is underlined in its color. */
 .tabs { display: flex; align-items: center; margin-left: 0.5rem; }
 .tabs button { padding: 0.35em 0.7em; border-radius: 0; color: var(--paper); text-shadow: 0 1px 8px var(--ink); text-decoration: underline 2px transparent; text-underline-offset: 0.45em; transition: text-decoration-color 160ms var(--ease); }
@@ -156,7 +162,7 @@ body.scrolled[data-view="title"] .now { opacity: 1; }
 .waiting .person:hover { background: color-mix(in oklab, var(--who) 18%, transparent); border-radius: var(--radius-ui) 0 0 var(--radius-ui); }
 .person.add { padding-inline: 0.7em; border-color: color-mix(in oklab, var(--paper) 35%, transparent); color: var(--muted); }
 
-/* BLEND-04: vibe chips toggle like the people badges, in the media's accent. */
+/* DISPLAY-11 / BLEND-04: vibe chips toggle like the people badges, in the media's accent. */
 .vibes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .chip {
   padding: 0.3em 0.9em;
@@ -400,6 +406,12 @@ body[data-hero="off"] main { padding-top: clamp(1rem, 3vh, 2rem); }
   border-bottom: 1px solid var(--line);
 }
 .col-head:first-child { border-bottom: 0; }
+/* DISPLAY-12: a criterion's header is its vibe switch; on, it takes the accent and a heavier rule. */
+.col-vibe { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; overflow-wrap: anywhere; }
+.col-vibe:hover { color: var(--paper); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent) 60%, transparent); text-underline-offset: 4px; }
+.col-vibe:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.col-head:has(.col-vibe[aria-pressed="true"]) { border-bottom: 2px solid var(--accent); padding-bottom: calc(0.35rem - 1px); }
+.col-vibe[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 .row-head { font: 700 var(--step-3)/1 var(--display); color: var(--muted); letter-spacing: -0.01em; }
 /* A grid wider than the window scrolls sideways; its decade labels stay pinned on the left,
    and an edge fades wherever more columns are hidden. */
@@ -473,7 +485,17 @@ body[data-media="music"] .suggested-cell .thumb { width: 4.8rem; aspect-ratio: 1
 .suggested-cell .t { font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .suggested-cell .y { display: block; color: var(--muted); font-size: var(--step--1); }
 @container (max-width: 12rem) { .suggested-cell .thumb { width: 2.3rem; } .suggested-cell .t { font-size: 0.875rem; } }
-.matrix:has(.col-head.suggested:hover) .suggested-cell { opacity: 0.8; filter: none; }
+/* Pointing anywhere in a suggested column lights that column alone; the cell under the pointer, fully. Six columns at most (SUGGEST-04/10). */
+.matrix:has([data-sc="0"]:hover) .suggested-cell[data-sc="0"],
+.matrix:has([data-sc="1"]:hover) .suggested-cell[data-sc="1"],
+.matrix:has([data-sc="2"]:hover) .suggested-cell[data-sc="2"],
+.matrix:has([data-sc="3"]:hover) .suggested-cell[data-sc="3"],
+.matrix:has([data-sc="4"]:hover) .suggested-cell[data-sc="4"],
+.matrix:has([data-sc="5"]:hover) .suggested-cell[data-sc="5"] { opacity: 0.8; filter: none; }
+/* TITLE-08: a suggested title opens its page. */
+button.suggested-cell { font: inherit; color: var(--paper); background: transparent; text-align: left; white-space: normal; cursor: pointer; transition: opacity 160ms var(--ease), filter 160ms var(--ease), border-color 160ms var(--ease); }
+.matrix button.suggested-cell:hover, .matrix button.suggested-cell:focus-visible { opacity: 1; filter: none; border-color: var(--accent); }
+button.suggested-cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .col-head.suggested { display: flex; flex-direction: column; gap: 0.3rem; border-bottom-style: dashed; color: var(--paper); }
 .col-head.suggested .name { font-weight: 600; }
@@ -490,14 +512,15 @@ body[data-media="music"] .suggested-cell .thumb { width: 4.8rem; aspect-ratio: 1
 .vibe-list .thumb { aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
 body[data-media="music"] .vibe-list .thumb { aspect-ratio: 1; }
 
-/* ---- blend bar -------------------------------------------------------------- */
+/* ---- vibe bar (DISPLAY-11) --------------------------------------------------- */
 
-.blend-bar p { margin: 0; color: var(--paper); flex-basis: 100%; }
-.blend-bar { display: flex; flex-wrap: wrap; gap: var(--gap) calc(var(--gap) * 2); align-items: center; padding: 0 0 var(--gap); }
+.vibe-bar { display: flex; flex-wrap: wrap; gap: var(--gap) calc(var(--gap) * 2); align-items: center; padding: 0 0 var(--gap); }
 
 /* ---- dialogs ---------------------------------------------------------------- */
 
-dialog { color: var(--paper); background: var(--ink-raised); border: 1px solid var(--line); padding: 1.5rem; }
+dialog { color: var(--paper); background: var(--ink-raised); border: 1px solid var(--line); padding: 1.5rem; overscroll-behavior: contain; }
+/* DISPLAY-15: the page holds still behind an open panel or dialog. */
+html:has(dialog[open]) { overflow: hidden; }
 dialog::backdrop { background: color-mix(in oklab, var(--ink) 55%, transparent); backdrop-filter: blur(3px); }
 dialog h2 { font: 700 var(--step-3)/1 var(--display); margin: 0 0 1rem; }
 dialog h3 { font-size: var(--step-0); color: var(--muted); font-weight: 500; margin: 1.5rem 0 0.5rem; }

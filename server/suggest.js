@@ -1,5 +1,6 @@
-// What every suggesting provider shares (EMBY-09/12/14, SUGGEST-01/04): how a
-// criterion names a genre, and how suggested criteria are ranked.
+// What every suggesting provider shares (EMBY-09/12/14, SUGGEST-01/04/10): how
+// a criterion names a genre, how suggested criteria are ranked, and a cap on
+// requests in flight.
 
 export const norm = (s) => String(s ?? '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -55,4 +56,17 @@ export function rankColumns(candidates, decades, limit) {
     chosen.push(pool.shift());
   }
   return chosen;
+}
+
+/** At most `n` tasks at once; the rest wait their turn. */
+export function pool(n) {
+  let running = 0;
+  const waiting = [];
+  const next = () => {
+    if (running >= n || !waiting.length) return;
+    running++;
+    const { task, done, fail } = waiting.shift();
+    task().then(done, fail).finally(() => { running--; next(); });
+  };
+  return (task) => new Promise((done, fail) => { waiting.push({ task, done, fail }); next(); });
 }

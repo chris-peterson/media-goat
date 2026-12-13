@@ -31,6 +31,8 @@ to `127.0.0.1`. Responses and images are cached under `data/cache/`.
 | [TMDb API](https://developer.themoviedb.org) | Movie and TV search; details for a pick (IMDb id, a show's first and last aired years); backdrop and poster URLs; suggestions and the add panel's list, from `discover` by genre or keyword and decade, most voted first | `TMDB_API_KEY`: a v3 key (sent as `api_key`) or a v4 read token (sent as a bearer header), told apart by length | Free for non-commercial use; the [terms](https://www.themoviedb.org/api-terms-of-use) require attribution wherever TMDb data is shown. The docs' TMDb page carries the line; the app does not, which is fine for personal use but needs revisiting before sharing it more widely | `server/providers/tmdb.js` |
 | TMDb images (`image.tmdb.org`) | The backdrop and poster files themselves, through `/api/image` | None | Same terms | `server/index.js` (`serveImage`, `serveArt`) |
 | [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) | Album search: release groups of primary type Album, never tracks | None, but a [meaningful User-Agent](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) naming the project is required | At most one request a second; a 503 means slow down. The provider queues requests and backs off | `server/providers/musicbrainz.js` |
+| [Wikidata Query Service](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service) | Music suggestions and the add panel's album list: the genre a criterion names, and each decade's best-known studio albums of it (most Wikipedia articles), with their MusicBrainz release groups | None, but a User-Agent naming the project is asked for | A query may run 60 seconds at most, and clients should keep to a few at once; the provider runs three and waits out a 429. A genre's albums come in one query for every decade, since a decade at a time can time out | `server/providers/wikidata.js` |
+| [ListenBrainz API](https://listenbrainz.readthedocs.io/en/latest/users/api/popularity.html) | Ranking those albums: listens per release group (`/1/popularity/release-group`) | None for reads; the project User-Agent is sent | A per-client limit reported in `X-RateLimit-*` headers; the provider sends one request at a time and waits out the window | `server/providers/listenbrainz.js` |
 | [Emby](https://dev.emby.media) (your own server) | Matching picks to the library; playing a title on an Emby client; saving GOAT playlists; listing library titles, genres and play counts for a cell or the matrix editor | `EMBY_URL` and `EMBY_API_KEY` (sent as an `X-Emby-Token` header); optional `EMBY_USER`, the account for playlists of profiles with no same-named Emby user | Your server, on your network. The library is read whole and held in memory for five minutes; nothing from Emby is written to disk | `server/providers/emby.js` |
 | [Cover Art Archive](https://coverartarchive.org) | Album covers, by release-group id (`/release-group/<mbid>/front-500`), through `/api/image` | None | Redirects to `archive.org`; a release group with no cover returns 404 | `server/providers/musicbrainz.js` (`coverUrl`) |
 
@@ -47,8 +49,6 @@ Not yet committed, so not in the spec:
   keyboard-driven grid is meant to carry over to a remote. (Playing on an
   Emby client from media-goat is in the spec: `EMBY-03`.)
 - Find similar.
-- Music suggestions beyond Emby: MusicBrainz genre tags, ranked by
-  ListenBrainz listen counts.
 - IMDb's bulk datasets (genres and vote counts) as an offline suggestion
   source.
 

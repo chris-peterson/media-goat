@@ -161,7 +161,7 @@ export function inDecade(media, item, decade) {
   return item.year >= lo && item.year <= hi;
 }
 
-function cleanItem(media, raw) {
+export function cleanItem(media, raw) {
   // MATRIX-10: music entries are albums, never tracks.
   if (media === 'music' && raw.kind && raw.kind !== 'album') {
     throw new GoatError('not-an-album', 'music picks are albums, not single tracks');

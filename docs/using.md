@@ -24,6 +24,19 @@ Pointing at a cell outlines it; nothing else on the page changes. Click it, or
 press Enter, to open its GOAT's page. A grid opens on the cell whose GOAT
 changed most recently.
 
+## Vibes
+
+The grid's criteria sit above it as chips. Turn one or more on, by its chip or
+by clicking its column's heading, and its picks from every decade line up just
+below the chips: your GOATs first, then the rest of each stack. Click any of
+them for its title page.
+
+The vibes that are on stay beside the section name in the bar at the top, so
+they're in view as you scroll; **×** turns one off. They're in the page's
+address too (`?view=movie&vibe=drama&vibe=war`), so a bookmark or a shared link
+opens the same grid with the same vibes on. Switching to a section without a
+criterion of that name turns it off.
+
 ## Rows and columns
 
 **Edit rows and columns** sets which decades and criteria a grid shows. Each
@@ -63,7 +76,9 @@ story of how each GOAT got there.
 2. Choose from the lists, or search. For a movie or show, **On TMDb** lists
    the decade's best-known titles before you type anything: those of the
    cell's criterion when it names a TMDb genre ("horror") or keyword ("best
-   heist"), and the whole decade otherwise. With [Emby](emby.md), **In Emby**
+   heist"), and the whole decade otherwise. For an album whose criterion
+   names a genre ("jazz", "post-punk"), **On Wikidata** lists that genre's
+   best-known albums from the decade, most listened first. With [Emby](emby.md), **In Emby**
    lists what you own. Typing narrows both lists; **Search** looks further,
    with movies and shows from TMDb and albums from MusicBrainz. With no TMDb
    key, use **Enter it by hand**.
@@ -73,12 +88,16 @@ story of how each GOAT got there.
 
 With **Suggestions** on, an empty cell shows a likely pick as a faint ghost:
 **Keep** takes it, and **⋯** opens the panel to choose another. Suggested
-columns follow your own, ready to add empty or with their titles.
+columns follow your own, ready to add empty or with their titles; click a
+title in one for its page.
 
 Suggestions come from your [Emby](emby.md) library first, the most played
 titles, and from [TMDb](tmdb.md) for movies and TV where Emby has nothing,
-the most voted. A title from TMDb is marked **TMDb**. A ghost never repeats a
-title already in its row. Turn **Suggestions** off to hide them all; the
+the most voted. Albums come from Wikidata, which knows each album's genres,
+ranked by how much [ListenBrainz](https://listenbrainz.org) users have listened
+to them; neither needs a key. A title from TMDb is marked **TMDb**, and an
+album from Wikidata shows its listens. A ghost never repeats a title already
+in its row. Turn **Suggestions** off to hide them all; the
 choice sticks on that device.
 
 Changed your mind? The message that confirms the add has an **Undo** button,
@@ -127,7 +146,7 @@ and its own file.
 
 Every movie, show and album has its own page. Open it by clicking a cell, with
 **Details** under the hero, or by clicking a title in a stack or among a
-blend's vibe picks.
+grid's vibe picks.
 
 The page shows what TMDb or MusicBrainz knows about the title: the overview,
 genres, runtime or seasons, who made it and who's in it, with links out to

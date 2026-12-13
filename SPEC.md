@@ -34,7 +34,7 @@ code's comments.
 - **Entry**: one pick in a stack: a movie, a whole show, or an album.
 - **History event**: a timestamped add, move or remove recorded on a cell.
 - **Blend**: the combined view of two or more profiles.
-- **Vibe**: a criterion chosen to filter a blend.
+- **Vibe**: a criterion chosen to filter a matrix, a profile's or a blend's.
 - **Title page**: the page for one movie, show or album.
 - **Requirement group**: a prefix like `PROFILE` or `MATRIX` that groups
   requirements below. The sextant tools and STATUS.md call these categories;
@@ -125,7 +125,7 @@ The system shall form the blended matrix's rows and columns from the union of th
 The system shall rank each blended cell by Borda count over the profiles' stacks and show which profiles hold each entry.
 
 #### `BLEND-04`
-While two or more profiles are selected, the system shall show the blend's criteria as toggle chips above the matrix. When the user turns chips on, the system shall show those criteria's blended picks from every decade directly beneath the chips, most shared first.
+While two or more profiles are selected, the vibe picks (DISPLAY-11) shall be the blend's, most shared first, each naming who holds it.
 
 #### `BLEND-05`
 While two or more profiles are selected, the home view shall show each blended cell's top pick, in a section per category, with picks held by more of the selected profiles first.
@@ -143,7 +143,7 @@ The title page shall list every profile and cell that holds the title, with its 
 When the user chooses a cell listed on a title page, the system shall open that profile's matrix focused on the cell.
 
 #### `TITLE-04`
-The system shall open a title's page from the hero, from a cell, from a cell's stack, and from the blend's vibe picks.
+The system shall open a title's page from the hero, from a cell, from a cell's stack, from the vibe picks, and from a suggested column's cells.
 
 #### `TITLE-05`
 If no provider is configured or reachable, then the title page shall still show the stored fields and the cells that hold the title.
@@ -153,6 +153,9 @@ When the user opens a filled cell, the system shall show its GOAT's title page t
 
 #### `TITLE-07`
 Where a title page lists the selected profile's cells, the system shall offer to make the title the GOAT in each cell where it isn't already.
+
+#### `TITLE-08`
+Where no profile holds a title, its page shall show what the suggestion it was opened from, or the provider, knows about it, and list no cells.
 
 ### `DISPLAY`
 Main view
@@ -186,6 +189,21 @@ When the user opens an empty cell, the system shall offer a compact add panel. T
 
 #### `DISPLAY-10`
 When a pick becomes a cell's GOAT, the system shall play a short celebration with the goat mascot beside it. Where the user prefers reduced motion, the system shall highlight the new GOAT once instead.
+
+#### `DISPLAY-11`
+The system shall show a matrix's criteria as vibe chips above it. When the user turns chips on, the system shall show those criteria's picks from every decade directly beneath the chips: for one profile, its GOATs first, then the rest of each stack by rank.
+
+#### `DISPLAY-12`
+When the user activates a criterion's column header, the system shall turn that vibe on, or off if it is on.
+
+#### `DISPLAY-13`
+While any vibe is on, the bar shall show the vibes that are on beside the category tabs, each of which the user can turn off there.
+
+#### `DISPLAY-14`
+The system shall keep the category and the vibes that are on in the page address's query string, and shall open on them when the page loads with them.
+
+#### `DISPLAY-15`
+While a panel or dialog is open, the page behind it shall not scroll.
 
 ### `STORE`
 File backend
@@ -225,6 +243,9 @@ If no provider is configured or reachable, then the system shall let the user en
 
 #### `METADATA-06`
 Where an entry has an IMDb id, the system shall link to its IMDb page.
+
+#### `METADATA-07`
+The system shall send Wikidata and ListenBrainz a project User-Agent, run no more than three Wikidata queries at once, and wait out a 429 from either before retrying.
 
 ### `EMBY`
 Emby media server
@@ -277,8 +298,11 @@ When the user adds a suggested criterion, the system shall add it to the matrix 
 #### `EMBY-16`
 The user shall be able to turn suggestions off and on; the choice persists on that device.
 
+#### `EMBY-17`
+The system shall not suggest a library title that no Emby user has played: not in an empty cell (EMBY-12), not toward a suggested criterion (EMBY-14), and not in the add panel's list (EMBY-09) until the user types.
+
 ### `SUGGEST`
-Suggestions from TMDb
+Suggestions beyond Emby
 
 #### `SUGGEST-01`
 Where TMDb is configured, the system shall match a movie or TV criterion to a TMDb genre by name, allowing the usual spellings ("sci-fi" for Science Fiction), or else to a TMDb keyword of the same name, less a leading "best" or "greatest".
@@ -287,16 +311,31 @@ Where TMDb is configured, the system shall match a movie or TV criterion to a TM
 Where TMDb is configured and suggestions are on, an empty movie or TV cell whose criterion matches a TMDb genre or keyword shall show TMDb's most-voted title of it from the cell's decade, passing over titles already in that decade's row. A show is from the decade if it aired during it.
 
 #### `SUGGEST-03`
-Where Emby and TMDb both suggest a title for a cell, the system shall show Emby's.
+Where Emby and another provider both suggest a title for a cell, the system shall show Emby's.
 
 #### `SUGGEST-04`
 Where TMDb is configured and suggestions are on, the movie and TV matrices shall show TMDb genres they lack as suggested criteria, after any from Emby and up to six in all, ranked and discounted as EMBY-14 ranks Emby's, with votes in place of plays.
 
 #### `SUGGEST-05`
-An empty cell showing a TMDb suggestion, and a TMDb suggested criterion, shall behave as EMBY-13 and EMBY-15 describe for Emby's.
+An empty cell showing a TMDb or Wikidata suggestion, and a suggested criterion from either, shall behave as EMBY-13 and EMBY-15 describe for Emby's.
 
 #### `SUGGEST-06`
 Where TMDb is configured, the add panel for a movie or TV cell shall list TMDb's most-voted titles from the cell's decade before anything is typed: those of the criterion's genre or keyword when it matches one, otherwise the decade's, narrowed by the search text.
 
 #### `SUGGEST-07`
 Where any provider can suggest for a category, the system shall offer the suggestions switch (EMBY-16), and the switch shall turn every provider's suggestions off and on together.
+
+#### `SUGGEST-08`
+The system shall match a music criterion, less a leading "best" or "greatest", to the Wikidata music genre whose English label or alias it is, with or without a trailing "music"; where several match, to the one with the most studio albums.
+
+#### `SUGGEST-09`
+While suggestions are on, an empty music cell whose criterion matches a genre shall show the album with the most ListenBrainz listens among Wikidata's 40 best-known studio albums of that genre or a direct subgenre first released in the cell's decade (those with the most Wikipedia articles), passing over albums already in that decade's row.
+
+#### `SUGGEST-10`
+While suggestions are on, the music matrix shall show genres it lacks from a fixed list of broad ones as suggested criteria, after any from Emby and up to six in all, ranked and discounted as EMBY-14 ranks Emby's, with listens in place of plays.
+
+#### `SUGGEST-11`
+Where a music cell's criterion matches a genre, the add panel shall list the albums SUGGEST-09 chooses from, most listened first, before anything is typed, narrowed by the search text.
+
+#### `SUGGEST-12`
+If ListenBrainz does not answer, then the system shall suggest no albums rather than rank them another way.

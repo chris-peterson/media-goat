@@ -31,10 +31,10 @@ everyone's picks, each person's rank, and the scores.
 
 ## Pick a vibe
 
-In a blend, the criteria appear as chips right above the grid. Turn one or
-more on (say **drama** and **biggest cry**) and their picks from every decade
-appear just below the chips, the ones the most people share first. Click any of
-them for its title page. Turn the chips off to go back to the whole grid.
+Vibes work in a blend as on any grid (see Vibes in
+[Using media-goat](using.md)). Turn on **drama** and **biggest cry** and their
+picks from every decade appear just below the chips, the ones the most people
+share first, each with the name tags of who holds it.
 
 ## Who counts
 

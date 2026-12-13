@@ -26,6 +26,8 @@
       <button role="tab" data-view="tv">TV</button>
       <button role="tab" data-view="music">Music</button>
     </div>
+    <!-- DISPLAY-13: the vibes that are on stay in view as the page scrolls. -->
+    <div class="bar-vibes" id="bar-vibes" role="group" aria-label="Vibes on" hidden></div>
     <p class="now" id="now" aria-hidden="true"></p>
     <!-- PROFILE-03/06: each person in their own color; the people selected merge into one badge. -->
     <div class="people" id="people" role="group" aria-label="Whose picks"></div>
@@ -57,8 +59,8 @@
           <button id="edit-matrix" class="ghost">Edit rows and columns</button>
         </div>
       </div>
-      <!-- BLEND-04: criteria as toggle chips; the picks for the chips that are on sit right here, in view. -->
-      <section class="blend-bar" id="blend-bar" hidden aria-label="Blend">
+      <!-- DISPLAY-11 / BLEND-04: criteria as toggle chips; the picks for the chips that are on sit right here, in view. -->
+      <section class="vibe-bar" id="vibe-bar" hidden aria-label="Vibes">
         <div class="vibes" id="vibes" role="group" aria-label="Vibes"></div>
       </section>
       <section class="vibe-section" id="vibe-section" hidden aria-label="Picks for this vibe">

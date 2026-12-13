@@ -2,7 +2,7 @@
 // Accepts either a v3 API key or a v4 read-access token in TMDB_API_KEY.
 
 import { inDecade } from '../model.js';
-import { criterionMatches, keywordOf, norm, rankColumns } from '../suggest.js';
+import { criterionMatches, keywordOf, norm, pool, rankColumns } from '../suggest.js';
 
 const API = 'https://api.themoviedb.org/3';
 const PARALLEL = 8; // requests in flight at once; a matrix's first suggestions take ~100
@@ -15,19 +15,6 @@ export const IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 
 const yearOf = (date) => (date ? Number(String(date).slice(0, 4)) || undefined : undefined);
 const img = (path, size) => (path ? `${IMAGE_BASE}${size}${path}` : undefined);
-
-/** At most `n` tasks at once; the rest wait their turn. */
-function pool(n) {
-  let running = 0;
-  const waiting = [];
-  const next = () => {
-    if (running >= n || !waiting.length) return;
-    running++;
-    const { task, done, fail } = waiting.shift();
-    task().then(done, fail).finally(() => { running--; next(); });
-  };
-  return (task) => new Promise((done, fail) => { waiting.push({ task, done, fail }); next(); });
-}
 
 export function createTmdb({ key, cache, fetchImpl = fetch }) {
   const bearer = key && key.length > 40; // v4 tokens are JWTs; v3 keys are 32 hex chars

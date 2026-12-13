@@ -47,6 +47,19 @@ export function createMusicBrainz({ cache, fetchImpl = fetch, limiter = rateLimi
     name: 'musicbrainz',
     configured: true,
 
+    /** TITLE-08: an album as an entry, for the page of one nobody holds. Shares about()'s cached lookup. */
+    async album(mbid) {
+      const r = await get(`/release-group/${encodeURIComponent(mbid)}`, { inc: 'artist-credits+genres+tags' });
+      return {
+        kind: 'album',
+        mbid: r.id,
+        title: r.title,
+        artist: (r['artist-credit'] ?? []).map((c) => c.name + (c.joinphrase ?? '')).join('') || undefined,
+        year: Number(String(r['first-release-date'] ?? '').slice(0, 4)) || undefined,
+        poster: coverUrl(r.id),
+      };
+    },
+
     /** TITLE-01: what a title page shows about an album. */
     async about(mbid) {
       const r = await get(`/release-group/${encodeURIComponent(mbid)}`, { inc: 'artist-credits+genres+tags' });

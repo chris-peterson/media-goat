@@ -242,11 +242,13 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
      * titles. `columns`: genres it lacks with titles in all its decades, or all
      * but one, those played most evenly across them first, each discounted by
      * the titles it shares with the ones ahead of it so the columns differ.
+     * EMBY-17: a title nobody has played is never suggested, nor counts
+     * toward a suggested criterion.
      */
     async suggest(media, decades, criteria = []) {
       const [lib, counts] = await Promise.all([load(), playCounts()]);
-      const dated = lib[media].items.filter((e) => (e.year ?? e['aired-from']) != null);
       const n = (e) => counts.get(e.emby) ?? 0;
+      const dated = lib[media].items.filter((e) => (e.year ?? e['aired-from']) != null && n(e) > 0);
       const byPlays = (a, b) => n(b) - n(a) || a.title.localeCompare(b.title);
       const stripe = (members) => Object.fromEntries(decades.map((d) => {
         const here = members.filter((e) => inDecade(media, e, d)).sort(byPlays);

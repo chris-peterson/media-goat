@@ -10,6 +10,8 @@ import { cacheDir, dataDir, listProfiles, loadProfile, saveProfile } from './sto
 import { createCache } from './providers/cache.js';
 import { createTmdb } from './providers/tmdb.js';
 import { createMusicBrainz } from './providers/musicbrainz.js';
+import { createListenBrainz } from './providers/listenbrainz.js';
+import { createWikidata } from './providers/wikidata.js';
 import { createEmby, EmbyError } from './providers/emby.js';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
@@ -33,6 +35,7 @@ export function defaultProviders(dir = dataDir(), env = process.env) {
     cache,
     tmdb: createTmdb({ key: env.TMDB_API_KEY, cache }),
     musicbrainz: createMusicBrainz({ cache }),
+    wikidata: createWikidata({ cache, listenbrainz: createListenBrainz({ cache }) }),
     emby: createEmby({ url: env.EMBY_URL, key: env.EMBY_API_KEY, user: env.EMBY_USER }),
   };
 }
@@ -53,6 +56,35 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
   const tmdbCall = async (run) => {
     try { return await run(); } catch (err) { throw new HttpError(502, `TMDb unreachable: ${err.message}`); }
   };
+  const wikidata = (q) => {
+    if (q.get('media') !== 'music') throw new HttpError(422, 'Wikidata suggests albums, not movies or TV.');
+    if (!providers.wikidata?.configured) throw new HttpError(404, 'Wikidata suggestions are off.');
+    return providers.wikidata;
+  };
+  const wikidataCall = async (run) => {
+    try { return await run(); } catch (err) { throw new HttpError(502, `Couldn’t rank albums: ${err.message}`); }
+  };
+
+  /**
+   * TITLE-08: a title no profile holds, as an entry: the suggestion the page
+   * was opened from, when it names this title, or else what TMDb or
+   * MusicBrainz says its id is.
+   */
+  async function unheldItem(media, key, seed) {
+    if (seed) {
+      try {
+        const item = model.cleanItem(media, JSON.parse(seed));
+        if (model.itemKeys(item).includes(key)) return item;
+      } catch { /* a bad seed is no seed */ }
+    }
+    const at = key.indexOf(':');
+    const [kind, id] = [key.slice(0, at), key.slice(at + 1)];
+    try {
+      if (kind === 'tmdb' && media !== 'music' && providers.tmdb.configured) return model.cleanItem(media, await providers.tmdb.details(media, Number(id)));
+      if (kind === 'mbid' && media === 'music') return model.cleanItem(media, await providers.musicbrainz.album(id));
+    } catch { /* unreachable: no page */ }
+    return null;
+  }
 
   // One write at a time per profile, so two quick edits can't lose each other.
   const locks = new Map();
@@ -79,7 +111,7 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
     ['GET', /^\/api\/config$/, async () => ({
       media: model.MEDIA,
       starter: { criteria: model.STARTER_CRITERIA, decades: model.STARTER_DECADES },
-      providers: { tmdb: providers.tmdb.configured, musicbrainz: providers.musicbrainz.configured, emby: Boolean(providers.emby?.configured) },
+      providers: { tmdb: providers.tmdb.configured, musicbrainz: providers.musicbrainz.configured, wikidata: Boolean(providers.wikidata?.configured), emby: Boolean(providers.emby?.configured) },
     })],
 
     ['GET', /^\/api\/profiles$/, async () => listProfiles(dir)],
@@ -163,7 +195,9 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       model.assertMedia(media);
       const list = (await listProfiles(dir)).filter((p) => !p.error);
       const profiles = await Promise.all(list.map((p) => loadProfile(p.id, dir)));
-      const { item, appearances } = model.appearances(profiles, media, key);
+      const held = model.appearances(profiles, media, key);
+      const { appearances } = held;
+      const item = held.item ?? await unheldItem(media, key, q.get('item'));
       if (!item) throw new HttpError(404, 'no profile holds that title');
       const stored = Object.fromEntries(Object.entries(item).filter(([k]) => k !== 'added'));
       let about = {};
@@ -215,6 +249,22 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       const decade = Number(q.get('decade'));
       if (!decade || decade % 10) throw new HttpError(422, 'browse needs a decade');
       return await tmdbCall(() => providers.tmdb.browse(media, decade, q.get('criterion') ?? ''));
+    }],
+
+    // SUGGEST-09/10: Wikidata's albums for a music matrix, ranked by ListenBrainz listens, and suggested columns.
+    ['GET', /^\/api\/wikidata\/suggest$/, async (_m, _b, q) => {
+      const wd = wikidata(q);
+      const decades = (q.get('decades') ?? '').split(',').map(Number).filter((d) => Number.isInteger(d) && d % 10 === 0);
+      const criteria = (q.get('criteria') ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+      return await wikidataCall(() => wd.suggest(decades, criteria));
+    }],
+
+    // SUGGEST-11: a music cell's albums, before anything is typed.
+    ['GET', /^\/api\/wikidata\/browse$/, async (_m, _b, q) => {
+      const wd = wikidata(q);
+      const decade = Number(q.get('decade'));
+      if (!decade || decade % 10) throw new HttpError(422, 'browse needs a decade');
+      return await wikidataCall(() => wd.browse(decade, q.get('criterion') ?? ''));
     }],
 
     // EMBY-10

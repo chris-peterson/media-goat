@@ -35,15 +35,16 @@ const state = {
   selected: [], // PROFILE-03: the badges that are on
   blendOn: false, // two or more selected
   blendIds: [],
-  vibes: [], // BLEND-04: the criteria chips that are on
+  vibes: [], // DISPLAY-11..14: the criteria chips that are on, for a profile's matrix or a blend's
   vibeFocus: null, // the vibe pick the hero shows
   blend: null,
   homeBlend: {}, // media -> blend, for the blended home
   title: null, // { media, key, data } on a title page
+  titleSeed: null, // TITLE-08: { key, item } for a suggested title nobody holds, so its page can open
   prevView: 'home',
   cellCtx: null, // { media, decade, criterion } the add panel adds to
   library: null, // EMBY-09: the Emby titles the add panel offers for its cell
-  browse: null, // SUGGEST-06: TMDb's titles the add panel offers for its cell
+  browse: null, // SUGGEST-06/11: TMDb's or Wikidata's titles the add panel offers for its cell
   suggestOn: localStorage.getItem('goat.suggest') !== 'off', // EMBY-16, SUGGEST-07
   suggest: null, // EMBY-12/14, SUGGEST-02/04: { key, emby, tmdb } for the matrix showing
   suggestLoading: null,
@@ -450,18 +451,22 @@ function renderMatrix() {
   const ghosts = ghostPlan(decades, criteria);
   grid.style.setProperty('--cols', Math.max(criteria.length + ghosts.columns.length, 1));
   const kids = [el('span', { class: 'col-head', 'aria-hidden': 'true' })];
-  for (const c of criteria) kids.push(el('span', { class: 'col-head', role: 'columnheader' }, c));
-  for (const s of ghosts.columns) {
-    kids.push(el('span', { class: 'col-head suggested', role: 'columnheader' },
+  // DISPLAY-12: a criterion's header turns its vibe on and off.
+  for (const c of criteria) {
+    kids.push(el('span', { class: 'col-head', role: 'columnheader' },
+      el('button', { type: 'button', class: 'col-vibe', 'aria-pressed': String(vibeOn(c)), onclick: () => toggleVibe(c) }, c)));
+  }
+  ghosts.columns.forEach((s, i) => {
+    kids.push(el('span', { class: 'col-head suggested', role: 'columnheader', dataset: { sc: i } },
       el('span', { class: 'name' }, s.criterion),
       el('span', { class: 'acts' }, el('button', { type: 'button', onclick: () => addCriterion(s.criterion) }, '+ Add'))));
-  }
+  });
   decades.forEach((d, i) => {
     // DISPLAY-07: mark the turn of a century so '00s doesn't read as before '90s.
     if (i > 0 && century(d) !== century(decades[i - 1])) kids.push(el('div', { class: 'century', role: 'presentation' }, String(century(d))));
     kids.push(el('span', { class: 'row-head', role: 'rowheader', 'aria-label': decadeLong(d) }, decadeLabel(d)));
     for (const c of criteria) kids.push(renderCell(d, c, ghosts.cells.get(spotKey(d, c))));
-    for (const s of ghosts.columns) kids.push(suggestedCell(d, s.criterion, ghosts.cells.get(spotKey(d, s.criterion))));
+    ghosts.columns.forEach((s, i) => kids.push(suggestedCell(d, s.criterion, ghosts.cells.get(spotKey(d, s.criterion)), i)));
   });
   grid.replaceChildren(...kids);
   if (!decades.length || !criteria.length) {
@@ -476,6 +481,7 @@ function renderMatrix() {
   const who = state.blendOn ? andList(state.profiles.filter((p) => state.selected.includes(p.id)).map((p) => p.name)) : state.profile.name;
   const noun = { movie: 'movies', tv: 'TV', music: 'music' }[state.view];
   $('#grid-title').textContent = `${who}’s ${noun}`;
+  renderVibes();
   markFocus(false);
   requestAnimationFrame(markOverflow);
 }
@@ -505,7 +511,7 @@ function renderCell(decade, criterion, ghost) {
     depth);
 }
 
-// ---- suggestions from Emby and TMDb (EMBY-12..16, SUGGEST-01..07) -----------------------
+// ---- suggestions from Emby, TMDb and Wikidata (EMBY-12..16, SUGGEST-01..12) --------------
 
 const spotKey = (decade, criterion) => `${decade}|${criterion.toLocaleLowerCase()}`;
 const suggestKey = (decades, criteria) => [state.view, decades.join(','), criteria.join(',')].join('|');
@@ -515,7 +521,7 @@ const SUGGESTED_COLUMNS = 6;
 function suggestSources(m) {
   const p = state.config?.providers ?? {};
   if (!MEDIA.includes(m)) return [];
-  return [p.emby && 'emby', p.tmdb && m !== 'music' && 'tmdb'].filter(Boolean);
+  return [p.emby && 'emby', p.tmdb && m !== 'music' && 'tmdb', p.wikidata && m === 'music' && 'wikidata'].filter(Boolean);
 }
 
 let suggestRender = 0;
@@ -551,8 +557,8 @@ function loadSuggestions(decades, criteria) {
 
 /**
  * EMBY-12/14, SUGGEST-02..04: which title each empty cell and each suggested
- * column's cell shows. Emby's titles come before TMDb's, and its columns
- * before TMDb's. Each decade's row is read left to right, and a title already
+ * column's cell shows. Emby's titles come before TMDb's or Wikidata's, and
+ * its columns before theirs. Each decade's row is read left to right, and a title already
  * in the row, picked or suggested, is passed over for the next.
  */
 function ghostPlan(decades, criteria) {
@@ -596,8 +602,9 @@ function ghostPlan(decades, criteria) {
 }
 
 const playsText = (n) => (n ? `${n.toLocaleString()} ${n === 1 ? 'play' : 'plays'}` : '');
-// SUGGEST-03: a title from TMDb says so; one from the library shows its plays.
-const ghostSub = (e) => [e.artist ?? yearText(e), e.source === 'tmdb' ? 'TMDb' : playsText(e.plays)].filter(Boolean).join(' · ');
+const listensText = (n) => (n ? `${n.toLocaleString()} ${n === 1 ? 'listen' : 'listens'}` : '');
+// SUGGEST-03: a title from TMDb says so; an album from Wikidata shows its ListenBrainz listens; one from the library, its plays.
+const ghostSub = (e) => [e.artist ?? yearText(e), e.source === 'tmdb' ? 'TMDb' : e.source === 'wikidata' ? listensText(e.listens) : playsText(e.plays)].filter(Boolean).join(' · ');
 
 /** EMBY-12/13: an empty cell showing a suggestion; it opens the add panel like any empty cell. */
 function ghostCell(attrs, decade, criterion, e) {
@@ -606,12 +613,25 @@ function ghostCell(attrs, decade, criterion, e) {
     el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
 }
 
-/** EMBY-14: a cell of a suggested column; it isn't part of the matrix until the column is added. */
-function suggestedCell(decade, criterion, e) {
-  if (!e) return el('div', { class: 'suggested-cell empty', 'aria-hidden': 'true' });
-  return el('div', { class: 'suggested-cell', role: 'gridcell', 'aria-label': `Suggested ${criterion}, ${decadeLong(decade)}: ${e.title}` },
-    thumb(e),
-    el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
+/**
+ * EMBY-14: a cell of a suggested column; it isn't part of the matrix until the
+ * column is added. TITLE-08: it opens its title's page. `col` ties it to its
+ * column, which lights as one while pointed at.
+ */
+function suggestedCell(decade, criterion, e, col) {
+  if (!e) return el('div', { class: 'suggested-cell empty', 'aria-hidden': 'true', dataset: { sc: col } });
+  return el('button', {
+    type: 'button', class: 'suggested-cell', role: 'gridcell', dataset: { sc: col },
+    'aria-label': `Suggested ${criterion}, ${decadeLong(decade)}: ${e.title}`,
+    onclick: () => openSuggested(e),
+  }, thumb(e), el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
+}
+
+/** TITLE-08: a suggested title's page, though nobody holds it; the suggestion vouches for what it is. */
+function openSuggested(e) {
+  const { source: _s, note: _n, plays: _p, votes: _v, listens: _l, match: _m, emby: _e, overview: _o, ...item } = e;
+  state.titleSeed = { key: titleKey(e), item };
+  openTitle(state.view, e);
 }
 
 /** EMBY-15: a suggested column joins the matrix. */
@@ -745,16 +765,22 @@ function openAdd(ctx) {
 }
 
 // SUGGEST-06: TMDb's most-voted titles from this decade, of the criterion when it names a genre or keyword.
+// SUGGEST-11: for music, Wikidata's albums of the criterion's genre, most listened first; none when it names no genre.
+const browseSource = (m) => (m === 'music' ? state.config.providers.wikidata && 'wikidata' : state.config.providers.tmdb && 'tmdb');
+const BROWSE_NAME = { tmdb: 'TMDb', wikidata: 'Wikidata' };
+
 async function loadBrowse(ctx) {
   state.browse = null;
-  const on = ctx.media !== 'music' && Boolean(state.config.providers.tmdb);
-  $('#browse').hidden = !on;
+  const src = browseSource(ctx.media);
+  $('#browse').hidden = !src;
   $('#browse-results').replaceChildren();
   $('#browse-note').textContent = '';
-  if (!on) return;
+  if (!src) return;
+  $('#browse-head').textContent = `On ${BROWSE_NAME[src]}`;
   try {
-    const { results } = await api('GET', `/api/tmdb/browse?media=${ctx.media}&decade=${ctx.decade}&criterion=${enc(ctx.criterion)}`);
+    const { results, matched } = await api('GET', `/api/${src}/browse?media=${ctx.media}&decade=${ctx.decade}&criterion=${enc(ctx.criterion)}`);
     if (state.cellCtx !== ctx) return;
+    if (src === 'wikidata' && !matched) { $('#browse').hidden = true; return; }
     state.browse = results;
     renderBrowse();
   } catch (err) {
@@ -769,12 +795,14 @@ function renderBrowse() {
   const q = norm(typed);
   // What Emby lists already, it lists first.
   const owned = new Set((state.library ?? []).map(titleKey));
-  const shown = state.browse.filter((r) => !owned.has(titleKey(r)) && (!q || norm(r.title).includes(q))).slice(0, 40);
-  $('#browse-note').textContent = shown.length ? '' : typed ? `Nothing on TMDb from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing on TMDb from the ${decadeLong(decade)}.`;
-  $('#browse-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: r.votes ? `${r.votes.toLocaleString()} votes` : undefined }, m)));
+  const shown = state.browse.filter((r) => !owned.has(titleKey(r)) && (!q || norm(`${r.title} ${r.artist ?? ''}`).includes(q))).slice(0, 40);
+  const where = BROWSE_NAME[browseSource(m)];
+  $('#browse-note').textContent = shown.length ? '' : typed ? `Nothing on ${where} from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing on ${where} from the ${decadeLong(decade)}.`;
+  $('#browse-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: r.votes ? `${r.votes.toLocaleString()} votes` : listensText(r.listens) || undefined }, m)));
 }
 
 // EMBY-09: the library's titles from this decade, the criterion's genre first; typing narrows them.
+// EMBY-17: until something is typed, only titles someone has played.
 async function loadLibrary(ctx) {
   state.library = null;
   $('#library').hidden = !state.config.providers.emby;
@@ -797,8 +825,8 @@ function renderLibrary() {
   const { media: m, decade, criterion } = state.cellCtx;
   const typed = $('#search-q').value.trim();
   const q = norm(typed);
-  const shown = state.library.filter((r) => !q || norm(`${r.title} ${r.artist ?? ''}`).includes(q)).slice(0, 60);
-  $('#library-note').textContent = shown.length ? '' : typed ? `Nothing in Emby from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing in Emby from the ${decadeLong(decade)}.`;
+  const shown = state.library.filter((r) => (q ? norm(`${r.title} ${r.artist ?? ''}`).includes(q) : r.plays > 0)).slice(0, 60);
+  $('#library-note').textContent = shown.length ? '' : typed ? `Nothing in Emby from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing played in Emby from the ${decadeLong(decade)}.`;
   $('#library-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: [r.match && criterion, r.plays && `${r.plays} ${r.plays === 1 ? 'play' : 'plays'}`].filter(Boolean).join(', ') || undefined }, m)));
 }
 
@@ -885,6 +913,7 @@ async function prepare(raw) {
   delete item.match;
   delete item.plays;
   delete item.votes;
+  delete item.listens;
   // Fill IMDb id and airing span from TMDb before adding.
   if (item.tmdb && m !== 'music') {
     try { item = { ...item, ...stripEmpty(await api('GET', `/api/details?media=${m}&tmdb=${item.tmdb}`)) }; } catch { /* keep what search gave */ }
@@ -1022,7 +1051,7 @@ function syncTabs() {
   $('#edit-matrix').hidden = state.blendOn;
   // EMBY-08: movies and music only, and never a blend.
   $('#emby-playlist').hidden = state.blendOn || !state.config?.providers.emby || !['movie', 'music'].includes(state.view);
-  syncBlendUi();
+  syncVibeUi();
 }
 
 async function showView(view, { keepFocus = false } = {}) {
@@ -1078,7 +1107,8 @@ async function reloadTitle() {
     state.blend = await api('GET', `/api/blend?profiles=${state.blendIds.map(enc).join(',')}&media=${m}`).catch(() => null);
   }
   const token = (reloadTitle.token = (reloadTitle.token ?? 0) + 1);
-  const url = `/api/title?media=${m}&key=${enc(key)}`;
+  const seed = state.titleSeed?.key === key ? `&item=${enc(JSON.stringify(state.titleSeed.item))}` : '';
+  const url = `/api/title?media=${m}&key=${enc(key)}${seed}`;
   try {
     // TITLE-05: show what's stored and where it's held at once; provider facts
     // (MusicBrainz allows one request a second) fill in when they arrive.
@@ -1160,7 +1190,8 @@ function renderTitle() {
         state.title.data.pending && m !== 'music' && el('p', { class: 'note' }, 'Getting details from TMDb…')),
       el('div', { class: 'title-side' },
         cellStack(),
-        el('section', { class: 'title-where', 'aria-labelledby': 'where-head' },
+        // TITLE-08: a suggested title nobody holds has no cells to list.
+        appearances.length > 0 && el('section', { class: 'title-where', 'aria-labelledby': 'where-head' },
           el('h2', { id: 'where-head' }, appearances.some((a) => a.rank === 1) ? 'Where it’s a GOAT' : 'Where it’s picked'),
           el('ul', {}, where)))));
 }
@@ -1441,7 +1472,6 @@ async function applySelection({ view, focus } = {}) {
   state.homeFocus = null;
   state.blend = null;
   state.homeBlend = {};
-  if (!state.blendOn) state.vibes = [];
   renderPeople();
   const next = view ?? (state.view === 'title' ? state.prevView : state.view);
   await showView(MEDIA.includes(next) || next === 'home' ? next : 'home', { keepFocus: Boolean(focus) });
@@ -1475,13 +1505,6 @@ $('#new-profile').addEventListener('close', async () => {
 
 // ---- blend (BLEND-01..05) -------------------------------------------------------------
 
-function syncBlendUi() {
-  const grid = MEDIA.includes(state.view);
-  $('#blend-bar').hidden = !state.blendOn || !grid;
-  $('#vibe-section').hidden = !state.blendOn || !grid || !state.vibes.length;
-  const who = state.profiles.filter((p) => state.selected.includes(p.id)).map((p) => p.name);
-}
-
 async function loadHomeBlend() {
   const ids = state.blendIds.map(enc).join(',');
   const all = await Promise.all(MEDIA.map((m) => api('GET', `/api/blend?profiles=${ids}&media=${m}`)));
@@ -1495,69 +1518,115 @@ async function loadBlend() {
     return;
   }
   state.blend = await api('GET', `/api/blend?profiles=${state.blendIds.map(enc).join(',')}&media=${state.view}`);
-  state.vibes = state.vibes.filter((v) => state.blend.criteria.some((c) => sameCrit(c, v)));
   renderVibes();
 }
 
+// ---- vibes (DISPLAY-11..14, BLEND-04) ---------------------------------------------------
+
+const vibeOn = (c) => state.vibes.some((v) => sameCrit(v, c));
+
 /**
- * BLEND-04: the picks for the vibes that are on, from every decade, most shared
- * first. A pick that fits several of them shows once, naming each.
+ * DISPLAY-11 / BLEND-04: the picks for the vibes that are on, from every
+ * decade. A blend's come most shared first; a profile's GOATs come first, then
+ * the rest of each stack by rank. A pick that fits several vibes shows once,
+ * naming each.
  */
 function vibePicks() {
-  if (!state.blend || !state.vibes.length) return [];
-  const on = (c) => state.vibes.some((v) => sameCrit(v, c));
+  if (!state.vibes.length || !MEDIA.includes(state.view)) return [];
+  const cells = state.blendOn
+    ? state.blend?.cells ?? []
+    : (matrix()?.decades ?? []).flatMap((decade) => (matrix()?.criteria ?? []).map((criterion) => ({
+      decade, criterion, picks: (cellOf(decade, criterion)?.entries ?? []).map((item, rank) => ({ item, holders: [], rank })),
+    })));
   const seen = new Map();
   const out = [];
-  for (const cell of state.blend.cells.filter((c) => on(c.criterion))) {
+  for (const cell of cells.filter((c) => vibeOn(c.criterion))) {
     for (const p of cell.picks) {
       const key = `${cell.decade}|${titleKey(p.item)}`;
       const dup = seen.get(key);
       if (dup) {
         dup.criteria.push(cell.criterion);
         for (const h of p.holders) if (!dup.holders.some((x) => x.profile === h.profile)) dup.holders.push(h);
-        dup.score = Math.max(dup.score, p.score);
+        dup.score = Math.max(dup.score, p.score ?? 0);
+        dup.rank = Math.min(dup.rank, p.rank ?? 0);
         continue;
       }
-      const g = { decade: cell.decade, criterion: cell.criterion, criteria: [cell.criterion], item: p.item, holders: [...p.holders], score: p.score };
+      const g = { decade: cell.decade, criterion: cell.criterion, criteria: [cell.criterion], item: p.item, holders: [...p.holders], score: p.score ?? 0, rank: p.rank ?? 0 };
       seen.set(key, g);
       out.push(g);
     }
   }
-  return out.sort((a, b) => b.holders.length - a.holders.length || b.score - a.score || b.decade - a.decade);
+  return out.sort(state.blendOn
+    ? (a, b) => b.holders.length - a.holders.length || b.score - a.score || b.decade - a.decade
+    : (a, b) => a.rank - b.rank || a.decade - b.decade);
 }
 
 const vibeKey = (g) => `${g.decade}|${titleKey(g.item)}`;
+let shelfShown = '';
 
 function renderVibes() {
-  // The chips: one per criterion in the blend, toggled like the people badges.
-  $('#vibes').replaceChildren(...(state.blend?.criteria ?? []).map((c) => el('button', {
-    type: 'button', class: 'chip', 'aria-pressed': String(state.vibes.some((v) => sameCrit(v, c))),
-    onclick: () => toggleVibe(c),
+  const grid = MEDIA.includes(state.view);
+  const { criteria } = grid ? axes() : { criteria: [] };
+  // A vibe names a column; one the matrix doesn't have goes.
+  if (grid && criteria.length) state.vibes = state.vibes.filter((v) => criteria.some((c) => sameCrit(c, v)));
+  // The chips: one per criterion, toggled like the people badges.
+  $('#vibes').replaceChildren(...criteria.map((c) => el('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(vibeOn(c)), onclick: () => toggleVibe(c),
   }, c)));
   const picks = vibePicks();
   if (state.vibeFocus && !picks.some((g) => vibeKey(g) === state.vibeFocus)) state.vibeFocus = null;
   state.vibeFocus ??= picks[0] ? vibeKey(picks[0]) : null;
-  $('#vibe-section').hidden = !state.blendOn || !MEDIA.includes(state.view) || !state.vibes.length;
+  syncVibeUi();
+  // The shelf is rebuilt only when what it shows changes, so art doesn't flash on every matrix render.
+  const shown = JSON.stringify([state.view, state.blendOn, picks.map((g) => [vibeKey(g), g.criteria, g.holders.map((h) => h.profile)])]);
+  if (shown === shelfShown) return;
+  shelfShown = shown;
+  const empty = state.blendOn ? `Nobody here has a ${andList(state.vibes)} pick yet.` : `No ${andList(state.vibes)} picks yet.`;
   $('#vibe-shelf').replaceChildren(...(picks.length ? picks.map((g) => {
     const art = el('span', { class: 'art blank', 'aria-hidden': 'true' }, g.item.title);
     loadFirst(artFor(g.item, 'poster', state.view)).then((url) => { art.textContent = ''; art.classList.remove('blank'); art.style.backgroundImage = `url("${url}")`; }, () => {});
+    const whose = state.blendOn ? `, held by ${names(g.holders)}` : g.rank ? `, number ${g.rank + 1}` : ', the GOAT';
     return el('button', {
       class: `pick${vibeKey(g) === state.vibeFocus ? ' focused' : ''}`, role: 'listitem', type: 'button',
       dataset: { vibe: vibeKey(g) },
-      'aria-label': `${g.item.title}, ${andList(g.criteria)} in the ${decadeLong(g.decade)}, held by ${names(g.holders)}`,
+      'aria-label': `${g.item.title}, ${andList(g.criteria)} in the ${decadeLong(g.decade)}${whose}`,
       onclick: () => openTitle(state.view, g.item, { decade: g.decade, criterion: g.criterion }),
     }, art, el('span', {}, el('span', { class: 't' }, g.item.title), el('span', { class: 'why' }, `${andList(g.criteria)}, ${decadeLabel(g.decade)}`),
-      el('span', { class: 'holders' }, g.holders.map((h) => holderTag(h)))));
-  }) : [el('p', { class: 'note' }, `Nobody here has a ${andList(state.vibes)} pick yet.`)]));
+      state.blendOn && el('span', { class: 'holders' }, g.holders.map((h) => holderTag(h)))));
+  }) : [el('p', { class: 'note' }, empty)]));
 }
 
-async function toggleVibe(c) {
-  const on = state.vibes.some((v) => sameCrit(v, c));
-  state.vibes = on ? state.vibes.filter((v) => !sameCrit(v, c)) : [...state.vibes, c];
+/**
+ * DISPLAY-13/14: the vibes that are on, wherever they show: the chips' bar
+ * and shelf above the matrix, the column headers, the sticky bar beside the
+ * tabs, and the page address.
+ */
+function syncVibeUi() {
+  const grid = MEDIA.includes(state.view);
+  $('#vibe-bar').hidden = !grid;
+  $('#vibe-section').hidden = !grid || !state.vibes.length;
+  for (const b of document.querySelectorAll('#matrix .col-vibe')) b.setAttribute('aria-pressed', String(vibeOn(b.textContent)));
+  const bar = $('#bar-vibes');
+  bar.hidden = !grid || !state.vibes.length;
+  bar.replaceChildren(...(grid ? state.vibes : []).map((v) => el('button', {
+    type: 'button', class: 'chip', 'aria-pressed': 'true', 'aria-label': `Turn off ${v}`, onclick: () => toggleVibe(v),
+  }, el('span', {}, v), el('span', { class: 'x', 'aria-hidden': 'true' }, '×'))));
+  if (state.view === 'title') return; // a title page keeps its own address; the vibes come back with the grid
+  const q = new URLSearchParams(location.search);
+  q.delete('view');
+  q.delete('vibe');
+  if (grid && state.vibes.length) {
+    q.set('view', state.view);
+    for (const v of state.vibes) q.append('vibe', v);
+  }
+  const search = q.toString() ? `?${q}` : '';
+  if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
+}
+
+function toggleVibe(c) {
+  state.vibes = vibeOn(c) ? state.vibes.filter((v) => !sameCrit(v, c)) : [...state.vibes, c];
   state.vibeFocus = null;
   renderVibes();
-  syncBlendUi();
-  renderHero();
 }
 
 function setVibeFocus(key) {
@@ -1573,6 +1642,9 @@ $('#vibe-shelf').addEventListener('focusin', (ev) => {
 // ---- boot ---------------------------------------------------------------------------
 
 async function boot() {
+  // DISPLAY-14: a shared ?view=…&vibe=… address opens that matrix with those vibes on. Read before anything rewrites it.
+  const asked = new URLSearchParams(location.search);
+  state.vibes = asked.getAll('vibe');
   syncTabs();
   try {
     state.config = await api('GET', '/api/config');
@@ -1595,7 +1667,7 @@ async function boot() {
     return;
   }
   const deepLink = location.hash; // a shared #title/... link; applySelection resets the hash
-  await applySelection();
+  await applySelection({ view: MEDIA.includes(asked.get('view')) ? asked.get('view') : undefined });
   if (deepLink) {
     history.replaceState(null, '', deepLink);
     await route();

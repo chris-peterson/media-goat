@@ -263,7 +263,7 @@ test('EMBY-09: within criterion matches and the rest, the most played come first
 });
 
 test('EMBY-12/14: suggestions fill a criterion\'s decades by plays and offer genres the matrix lacks', async () => {
-  const played = { 'u-jack': [{ Id: 'm2', Type: 'Movie', UserData: { PlayCount: 4, Played: true } }, { Id: 'm1', Type: 'Movie', UserData: { PlayCount: 1, Played: true } }] };
+  const played = { 'u-jack': [{ Id: 'm2', Type: 'Movie', UserData: { PlayCount: 4, Played: true } }, { Id: 'm1', Type: 'Movie', UserData: { PlayCount: 1, Played: true } }, { Id: 'm3', Type: 'Movie', UserData: { PlayCount: 2, Played: true } }] };
   const e = emby(fakeEmby({ played }));
   const s = await e.suggest('movie', [1980, 2000], ['action', 'best car chase']);
   assert.deepEqual(s.fill.action[1980].map((r) => [r.title, r.plays]), [['Aliens', 4], ['Die Hard', 1]], 'most played first');
@@ -274,6 +274,14 @@ test('EMBY-12/14: suggestions fill a criterion\'s decades by plays and offer gen
   assert.ok(cols.includes('comedy') && cols.includes('science fiction'), 'titles in all decades but one is enough');
   assert.deepEqual(s.columns.find((c) => c.criterion === 'science fiction').decades[1980].top.map((r) => r.title), ['Aliens']);
   assert.ok(!(await e.suggest('movie', [1980], [])).columns.some((c) => c.criterion === 'romance'), 'a single decade allows no gaps');
+});
+
+test('EMBY-17: a title nobody has played is never suggested, nor makes a suggested criterion', async () => {
+  const played = { 'u-jack': [{ Id: 'm2', Type: 'Movie', UserData: { PlayCount: 4, Played: true } }] };
+  const s = await emby(fakeEmby({ played })).suggest('movie', [1980, 2000], ['action']);
+  assert.deepEqual(s.fill.action[1980].map((r) => r.title), ['Aliens'], 'Die Hard is unplayed');
+  assert.ok(!s.columns.some((c) => c.criterion === 'comedy' || c.criterion === 'thriller'), 'only unplayed titles hold these genres');
+  assert.ok(s.columns.some((c) => c.criterion === 'science fiction'));
 });
 
 test('EMBY-09: criteria match genres spelled the Emby way', () => {
