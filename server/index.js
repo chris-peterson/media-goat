@@ -10,6 +10,7 @@ import { cacheDir, dataDir, listProfiles, loadProfile, saveProfile } from './sto
 import { createCache } from './providers/cache.js';
 import { createTmdb } from './providers/tmdb.js';
 import { createMusicBrainz } from './providers/musicbrainz.js';
+import { createEmby, EmbyError } from './providers/emby.js';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -28,10 +29,20 @@ class HttpError extends Error {
 
 export function defaultProviders(dir = dataDir(), env = process.env) {
   const cache = createCache(cacheDir(dir));
-  return { cache, tmdb: createTmdb({ key: env.TMDB_API_KEY, cache }), musicbrainz: createMusicBrainz({ cache }) };
+  return {
+    cache,
+    tmdb: createTmdb({ key: env.TMDB_API_KEY, cache }),
+    musicbrainz: createMusicBrainz({ cache }),
+    emby: createEmby({ url: env.EMBY_URL, key: env.EMBY_API_KEY, user: env.EMBY_USER }),
+  };
 }
 
 export function createServer({ dir = dataDir(), providers = defaultProviders(dir) } = {}) {
+  const emby = () => {
+    if (!providers.emby?.configured) throw new HttpError(404, 'Emby isn’t connected. Set EMBY_URL and EMBY_API_KEY.');
+    return providers.emby;
+  };
+
   // One write at a time per profile, so two quick edits can't lose each other.
   const locks = new Map();
   function withProfile(id, mutate) {
@@ -57,7 +68,7 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
     ['GET', /^\/api\/config$/, async () => ({
       media: model.MEDIA,
       starter: { criteria: model.STARTER_CRITERIA, decades: model.STARTER_DECADES },
-      providers: { tmdb: providers.tmdb.configured, musicbrainz: providers.musicbrainz.configured },
+      providers: { tmdb: providers.tmdb.configured, musicbrainz: providers.musicbrainz.configured, emby: Boolean(providers.emby?.configured) },
     })],
 
     ['GET', /^\/api\/profiles$/, async () => listProfiles(dir)],
@@ -155,7 +166,63 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       } catch (err) {
         reason = `Couldn't reach ${media === 'music' ? 'MusicBrainz' : 'TMDb'} for more details (${err.message}).`;
       }
-      return { media, key, item: stored, about, reason, appearances };
+      // EMBY-02: whether it can be played, from the library index (in memory after the first look).
+      let emby;
+      if (providers.emby?.configured) emby = await providers.emby.title(media, item).catch(() => undefined);
+      return { media, key, item: stored, about, reason, appearances, ...(emby ? { emby } : {}) };
+    }],
+
+    // EMBY-09: the library's titles for a cell.
+    ['GET', /^\/api\/emby\/discover$/, async (_m, _b, q) => {
+      const media = q.get('media');
+      model.assertMedia(media);
+      const decade = Number(q.get('decade'));
+      if (!decade) throw new HttpError(422, 'discover needs a decade');
+      return { results: await emby().discover(media, decade, { criterion: q.get('criterion') ?? '', q: q.get('q') ?? '' }) };
+    }],
+
+    // EMBY-10
+    ['GET', /^\/api\/emby\/genres$/, async (_m, _b, q) => {
+      const media = q.get('media');
+      model.assertMedia(media);
+      const taken = (q.get('taken') ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+      return { genres: await emby().genres(media, taken) };
+    }],
+
+    // EMBY-03/04
+    ['GET', /^\/api\/emby\/sessions$/, async (_m, _b, q) => {
+      const media = q.get('media');
+      model.assertMedia(media);
+      return { sessions: (await emby().sessions(media)).map(({ userId: _u, ...s }) => s) };
+    }],
+
+    ['POST', /^\/api\/emby\/play$/, async (_m, body) => {
+      model.assertMedia(body.media);
+      const s = await emby().play(String(body.session ?? ''), body.media, String(body.item ?? ''));
+      return { device: s.device, client: s.client };
+    }],
+
+    // EMBY-05..08: a profile's movie or music GOATs as a playlist in that person's Emby account.
+    ['POST', /^\/api\/emby\/playlist$/, async (_m, body) => {
+      const e = emby();
+      const media = body.media;
+      model.assertMedia(media);
+      if (media === 'tv') throw new HttpError(422, 'Emby playlists are for movies and music, not TV.');
+      const profile = await loadProfile(String(body.profile ?? ''), dir);
+      const user = await e.userFor(profile.name);
+      if (!user) throw new HttpError(422, `No Emby user is named ${profile.name}${e.defaultUser ? ` or ${e.defaultUser}` : ', and EMBY_USER isn’t set'}.`);
+      const goats = model.goatsInOrder(model.matrixOf(profile, media));
+      const found = [];
+      const missing = [];
+      for (const g of goats) {
+        const item = await e.find(media, g);
+        if (item) found.push(item.emby);
+        else missing.push(g.title);
+      }
+      if (!found.length) throw new HttpError(422, 'None of these GOATs are in the Emby library.');
+      const name = `${profile.name}’s GOAT ${media === 'music' ? 'albums' : 'movies'}`;
+      const saved = await e.savePlaylist(user.id, name, media, found);
+      return { name, user: user.name, goats: found.length, of: goats.length, missing, replaced: saved.replaced, web: saved.web };
     }],
 
     ['GET', /^\/api\/details$/, async (_m, _b, q) => {
@@ -187,6 +254,12 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
     return serveImage(res, d[kind]);
   }
 
+  async function serveEmbyImage(res, q) {
+    const { body, type } = await emby().image(q.get('id') ?? '', q.get('kind'));
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'private, max-age=86400' });
+    res.end(body);
+  }
+
   async function serveStatic(res, pathname) {
     const rel = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, '') || 'index.html';
     const file = resolve(WEB, rel);
@@ -202,6 +275,7 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
     try {
       if (url.pathname === '/api/image') return await serveImage(res, url.searchParams.get('src') ?? '');
       if (url.pathname === '/api/art') return await serveArt(res, url.searchParams);
+      if (url.pathname === '/api/emby/image') return await serveEmbyImage(res, url.searchParams);
       if (url.pathname.startsWith('/api/')) {
         for (const [method, re, handler] of routes) {
           const m = re.exec(url.pathname);
@@ -214,7 +288,7 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       }
       return await serveStatic(res, url.pathname === '/' ? '/index.html' : url.pathname);
     } catch (err) {
-      const status = err instanceof HttpError ? err.status : err instanceof model.GoatError ? STATUS[err.code] ?? 400 : 500;
+      const status = err instanceof HttpError || err instanceof EmbyError ? err.status : err instanceof model.GoatError ? STATUS[err.code] ?? 400 : 500;
       if (status === 500) console.error(err);
       sendJson(res, status, { error: err.message, code: err.code, ...(err.detail ?? {}) });
     }
@@ -241,6 +315,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const port = Number(process.env.PORT ?? 4747);
   const dir = dataDir();
   createServer({ dir }).listen(port, '127.0.0.1', () => {
-    console.log(`media-goat on http://127.0.0.1:${port}  (data: ${dir}, TMDb: ${process.env.TMDB_API_KEY ? 'on' : 'off'})`);
+    console.log(`media-goat on http://127.0.0.1:${port}  (data: ${dir}, TMDb: ${process.env.TMDB_API_KEY ? 'on' : 'off'}, Emby: ${process.env.EMBY_URL && process.env.EMBY_API_KEY ? 'on' : 'off'})`);
   });
 }

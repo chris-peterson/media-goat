@@ -308,3 +308,15 @@ export function appearances(profiles, media, key) {
 export function visibleCells(matrix) {
   return matrix.cells.filter((c) => matrix.decades.includes(c.decade) && criterionIndex(matrix, c.criterion) >= 0);
 }
+
+/** EMBY-05: a matrix's GOATs, decade by decade and criterion by criterion, each title once. */
+export function goatsInOrder(matrix) {
+  const out = [];
+  for (const decade of [...matrix.decades].sort((a, b) => a - b)) {
+    for (const criterion of matrix.criteria) {
+      const g = goat(findCell(matrix, decade, criterion));
+      if (g && !out.some((e) => sameItem(e, g))) out.push(g);
+    }
+  }
+  return out;
+}

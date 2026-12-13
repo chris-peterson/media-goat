@@ -31,9 +31,6 @@
     <div class="people" id="people" role="group" aria-label="Whose picks"></div>
   </nav>
 
-  <!-- PROFILE-07: a category you've scrolled past stays reachable as a strip under the bar. -->
-  <nav class="dock" id="dock" aria-label="Categories above"></nav>
-
   <header class="hero" id="hero" aria-live="polite">
     <img class="hero-cover" id="hero-cover" alt="" hidden>
     <div class="hero-text">
@@ -52,7 +49,11 @@
       <!-- DISPLAY-03: no hero here; the grid is the page, under a plain heading. -->
       <div class="grid-head">
         <h1 class="grid-title" id="grid-title"></h1>
-        <button id="edit-matrix" class="ghost">Edit rows and columns</button>
+        <div class="grid-actions">
+          <!-- EMBY-05/08: a profile's movie or music GOATs as an Emby playlist; never TV, never a blend. -->
+          <button id="emby-playlist" class="ghost" hidden>Save as Emby playlist</button>
+          <button id="edit-matrix" class="ghost">Edit rows and columns</button>
+        </div>
       </div>
       <!-- BLEND-04: criteria as toggle chips; the picks for the chips that are on sit right here, in view. -->
       <section class="blend-bar" id="blend-bar" hidden aria-label="Blend">
@@ -80,6 +81,12 @@
       </div>
       <p class="note" id="search-note"></p>
       <ul class="results" id="results"></ul>
+      <!-- EMBY-09: what the library holds from this decade, the criterion's genre first. -->
+      <section id="library" hidden aria-labelledby="library-head">
+        <h3 id="library-head">In Emby</h3>
+        <p class="note" id="library-note"></p>
+        <ul class="results" id="library-results"></ul>
+      </section>
       <details id="manual">
         <summary>Enter it by hand</summary>
         <form id="manual-form" class="manual">
@@ -107,6 +114,16 @@
     </form>
     <p class="note" id="starter-note"></p>
     <div class="chips" id="starters"></div>
+    <!-- EMBY-10 -->
+    <p class="note" id="emby-genre-note"></p>
+    <div class="chips" id="emby-genres"></div>
+  </dialog>
+
+  <!-- EMBY-03: the Emby clients that will take a play command. -->
+  <dialog id="play-dialog" class="confirm" aria-labelledby="play-title">
+    <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+    <h2 id="play-title">Play on</h2>
+    <ul class="devices" id="devices"></ul>
   </dialog>
 
   <dialog id="new-profile" class="confirm" aria-labelledby="np-title">

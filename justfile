@@ -10,7 +10,7 @@ default:
     @echo ""
     @just --list --unsorted --list-heading '' --list-prefix '    '
     @echo ""
-    @echo "  The view runs on http://127.0.0.1:{{port}}. Set TMDB_API_KEY in .env for movie and TV search and art."
+    @echo "  The view runs on http://127.0.0.1:{{port}}. Set TMDB_API_KEY in .env for movie and TV search and art, EMBY_URL and EMBY_API_KEY for Emby."
     @echo ""
 
 # Install the one dependency (a KDL parser)

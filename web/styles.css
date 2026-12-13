@@ -234,19 +234,6 @@ body[data-media="music"] .vibe-section .pick .art { aspect-ratio: 1; }
 /* ---- profile home (PROFILE-04) -------------------------------------------- */
 
 main { padding: 0 var(--page) 3rem; }
-/* PROFILE-07: strips for the categories above, pinned under the bar in category order. */
-.dock { position: fixed; z-index: 4; top: var(--bar-h); left: 0; right: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--page); pointer-events: none; }
-.strip { pointer-events: auto; display: flex; align-items: center; gap: 0.75rem; height: 64px; padding: 0 0.25rem; background: color-mix(in oklab, var(--ink) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-.strip[data-media="movie"] { --accent: var(--movie); }
-.strip[data-media="tv"] { --accent: var(--tv); }
-.strip[data-media="music"] { --accent: var(--music); }
-.strip-name { flex: 0 0 5.5rem; padding: 0.2em 0; text-align: left; font: 700 var(--step-1)/1 var(--display); color: var(--accent); }
-.strip-row { display: flex; flex: 1; min-width: 0; gap: 0.4rem; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
-.strip-pick { flex: none; padding: 0; border-radius: 3px; }
-.strip-art { display: block; width: 32px; height: 48px; border-radius: 3px; background: var(--ink-raised) center / cover; }
-.strip[data-media="music"] .strip-art { width: 44px; height: 44px; }
-.strip-pick:hover .strip-art, .strip-pick:focus-visible .strip-art { box-shadow: 0 0 0 2px var(--accent); }
-@media (max-width: 40rem) { .dock { display: none; } }
 
 /* PROFILE-04: one page, a section per category, each a wall of its GOATs, newest first. */
 .feed-group h2 { margin: 0 0 0.9rem; font: 700 var(--step-3)/1 var(--display); color: var(--accent); }
@@ -313,6 +300,9 @@ body[data-media="music"] .title-art { aspect-ratio: 1; }
 .title-facts dt { color: var(--muted); }
 .title-facts dd { margin: 0; }
 .title-facts .links a { color: var(--accent); margin-right: 0.75rem; }
+/* EMBY-02 */
+.title-facts .play { margin: 0 0 1.25rem; }
+.title-facts .play button { padding: 0.55em 1.6em; }
 .title-side { display: grid; gap: 2rem; align-content: start; }
 .title-body.solo { grid-template-columns: minmax(0, 34rem); }
 /* An album has no poster column: its facts and tracks take the room. */
@@ -388,6 +378,7 @@ body[data-media="music"] .cell-stack .thumb { aspect-ratio: 1; }
 body[data-hero="off"] .hero { display: none; }
 body[data-hero="off"] main { padding-top: clamp(1rem, 3vh, 2rem); }
 .grid-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--gap); margin-bottom: calc(var(--gap) * 1.25); }
+.grid-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .grid-title { margin: 0; font: 700 clamp(2.2rem, 4.5vw, 3.4rem)/0.95 var(--display); letter-spacing: -0.01em; }
 .hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
 
@@ -557,6 +548,14 @@ details summary { cursor: pointer; color: var(--muted); margin-top: 0.5rem; }
 .criteria button { padding: 0.25em 0.55em; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chips button { border: 1px dashed var(--line); color: var(--muted); }
+.chips .count { font-size: var(--step--1); opacity: 0.7; }
+#emby-genres { margin-top: 0.4rem; }
+
+/* EMBY-03: the clients a title can play on. */
+.devices { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }
+.devices button { display: grid; width: 100%; text-align: left; padding: 0.6rem 0.75rem; border-radius: 8px; }
+.devices button:hover, .devices button:focus-visible { background: var(--ink); }
+.devices a { display: block; padding: 0.6rem 0.75rem; color: var(--accent); }
 
 .toast {
   position: fixed;

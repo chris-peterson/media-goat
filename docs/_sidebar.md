@@ -2,5 +2,6 @@
 - [Using media-goat](/using.md)
 - [Blend](/blend.md)
 - [Connect TMDb](/tmdb.md)
+- [Connect Emby](/emby.md)
 - [Your data](/data.md)
 - [Requirements](/SPEC.md)

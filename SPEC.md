@@ -64,9 +64,6 @@ When the user chooses a GOAT on the profile home view, the system shall open its
 #### `PROFILE-06`
 The system shall give each profile its own color, and use it on the profile's badge and wherever a blend names that profile.
 
-#### `PROFILE-07`
-While the home view has scrolled past a category's section, the system shall keep that category reachable as a strip of its GOATs pinned beneath the bar, stacked in category order.
-
 ### `MATRIX`
 GOAT matrix and ranking
 
@@ -228,3 +225,39 @@ If no provider is configured or reachable, then the system shall let the user en
 
 #### `METADATA-06`
 Where an entry has an IMDb id, the system shall link to its IMDb page.
+
+### `EMBY`
+Emby media server
+
+#### `EMBY-01`
+Where an Emby server address and API key are configured, the system shall match each entry to an item in the Emby library by its TMDb, IMDb or MusicBrainz release-group id, and otherwise by title and year (and artist, for an album).
+
+#### `EMBY-02`
+While a title is in the Emby library, the system shall offer to play it from its title page.
+
+#### `EMBY-03`
+When the user plays a title, the system shall list the Emby clients that accept remote control and start playback on the one the user chooses: a movie, an album's tracks in order, or a show's next unwatched episode.
+
+#### `EMBY-04`
+If no Emby client accepts remote control, then the system shall open the title in Emby's web app.
+
+#### `EMBY-05`
+When the user saves a playlist from a profile's movie or music matrix, the system shall save an Emby playlist holding the GOAT of each cell that is in the library, in the matrix's order: decade by decade, criterion by criterion.
+
+#### `EMBY-06`
+When the user saves a playlist that already exists, the system shall replace its contents rather than create a second playlist.
+
+#### `EMBY-07`
+The system shall save a profile's playlist to the Emby user whose name matches the profile's, or to the configured default Emby user when none does.
+
+#### `EMBY-08`
+The system shall not offer playlists for TV matrices or for a blend.
+
+#### `EMBY-09`
+Where Emby is configured, the add panel shall list the library's items of the cell's category that fall in the cell's decade, those whose genres match the cell's criterion first, narrowed by the search text.
+
+#### `EMBY-10`
+Where Emby is configured, the matrix editor shall offer the library's genres for the matrix's category as criteria, most-held first, leaving out criteria the matrix already has.
+
+#### `EMBY-11`
+The system shall reach Emby only from the server, and shall never send the Emby API key to the page or write it to disk.

@@ -22,6 +22,7 @@ const decadeLabel = (d) => `’${String(d).slice(2)}s`;
 const decadeLong = (d) => `${d}s`;
 const century = (d) => Math.floor(d / 100) * 100;
 const sameCrit = (a, b) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+const norm = (s) => String(s ?? '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const sameSpot = (a, b) => a && b && a.decade === b.decade && sameCrit(a.criterion, b.criterion);
 
 const state = {
@@ -41,6 +42,7 @@ const state = {
   title: null, // { media, key, data } on a title page
   prevView: 'home',
   cellCtx: null, // { media, decade, criterion } the add panel adds to
+  library: null, // EMBY-09: the Emby titles the add panel offers for its cell
 };
 const media = () => (state.view === 'home' ? 'movie' : state.view === 'title' ? state.title?.media ?? 'movie' : state.view);
 
@@ -177,11 +179,13 @@ const coverUrl = (mbid) => `https://coverartarchive.org/release-group/${mbid}/fr
 /** Candidate image URLs for an entry, best first (DISPLAY-04). */
 function artFor(entry, kind, m = media()) {
   if (!entry) return [];
-  if (m === 'music') return [proxied(entry.poster ?? (entry.mbid && coverUrl(entry.mbid)))].filter(Boolean);
+  // An Emby title that isn't picked yet: the library's own art, last.
+  const em = (k) => state.config?.providers.emby && entry.emby && `/api/emby/image?id=${enc(entry.emby)}&kind=${k}`;
+  if (m === 'music') return [proxied(entry.poster ?? (entry.mbid && coverUrl(entry.mbid))), em('poster')].filter(Boolean);
   const out = [];
   const tm = (k) => state.config?.providers.tmdb && entry.tmdb && `/api/art?media=${m}&tmdb=${entry.tmdb}&kind=${k}`;
-  if (kind === 'backdrop') out.push(proxied(entry.backdrop), tm('backdrop'));
-  out.push(proxied(entry.poster), tm('poster'));
+  if (kind === 'backdrop') out.push(proxied(entry.backdrop), tm('backdrop'), em('backdrop'));
+  out.push(proxied(entry.poster), tm('poster'), em('poster'));
   return [...new Set(out.filter(Boolean))];
 }
 
@@ -346,43 +350,8 @@ function renderHome() {
       el('span', {}, el('span', { class: 't' }, g.entry.title), el('span', { class: 'why' }, `${g.criterion}, ${decadeLabel(g.decade)}`),
         g.holders && el('span', { class: 'holders' }, g.holders.map((h) => holderTag(h)))));
     })))));
-  renderDock(groups);
   markHomeFocus(false);
 }
-
-/**
- * PROFILE-07: once a category's section has scrolled up under the bar, it
- * stays reachable as a slim strip of its posters, the strips stacking in order.
- */
-function renderDock(groups) {
-  $('#dock').replaceChildren(...groups.map((grp) => el('div', { class: 'strip', dataset: { media: grp.media }, hidden: true },
-    el('button', { type: 'button', class: 'strip-name', onclick: () => document.querySelector(`.feed-group[data-media="${grp.media}"]`)?.scrollIntoView({ behavior: 'smooth' }) }, grp.label),
-    el('div', { class: 'strip-row' }, grp.goats.map((g) => {
-      const art = el('span', { class: 'strip-art', 'aria-hidden': 'true' });
-      loadFirst(artFor(g.entry, 'poster', g.media)).then((url) => { art.style.backgroundImage = `url("${url}")`; }, () => {});
-      return el('button', { type: 'button', class: 'strip-pick', title: g.entry.title, 'aria-label': g.entry.title,
-        onclick: () => openTitle(g.media, g.entry, { decade: g.decade, criterion: g.criterion }) }, art);
-    })))));
-  updateDock();
-}
-
-function updateDock() {
-  const dock = $('#dock');
-  const onHome = state.view === 'home';
-  dock.hidden = !onHome;
-  if (!onHome) return;
-  const barBottom = $('.bar').getBoundingClientRect().bottom;
-  let shown = 0;
-  for (const strip of dock.querySelectorAll('.strip')) {
-    const section = document.querySelector(`.feed-group[data-media="${strip.dataset.media}"]`);
-    // Passed: the section's last row has gone up under the bar and the strips already showing.
-    const passed = section && section.getBoundingClientRect().bottom < barBottom + shown * 64 + 8;
-    strip.hidden = !passed;
-    if (passed) shown++;
-  }
-}
-addEventListener('scroll', () => requestAnimationFrame(updateDock), { passive: true });
-addEventListener('resize', updateDock);
 
 const pickButtons = () => [...document.querySelectorAll('#home-view .pick')];
 const pickSpot = (b) => ({ media: b.dataset.media, decade: Number(b.dataset.decade), criterion: b.dataset.criterion });
@@ -488,6 +457,8 @@ function renderMatrix() {
     grid.append(el('p', { class: 'note', style: 'grid-column: 1 / -1' }, 'No rows or columns yet.'));
   }
   $('#edit-matrix').hidden = state.blendOn;
+  // EMBY-08: movies and music only, and never a blend.
+  $('#emby-playlist').hidden = state.blendOn || !state.config?.providers.emby || !['movie', 'music'].includes(state.view);
   const who = state.blendOn ? andList(state.profiles.filter((p) => state.selected.includes(p.id)).map((p) => p.name)) : state.profile.name;
   const noun = { movie: 'movies', tv: 'TV', music: 'music' }[state.view];
   $('#grid-title').textContent = `${who}’s ${noun}`;
@@ -629,9 +600,44 @@ function openAdd(ctx) {
   for (const n of ['year', 'aired-from']) Object.assign(form.elements[n], { min: n === 'aired-from' ? 1920 : lo, max: hi });
   Object.assign(form.elements['aired-to'], { min: lo, max: 2100 });
   renderRankChoice();
+  loadLibrary(ctx);
   $('#cell-dialog').showModal();
   $('#search-q').focus();
 }
+
+// EMBY-09: the library's titles from this decade, the criterion's genre first; typing narrows them.
+async function loadLibrary(ctx) {
+  state.library = null;
+  $('#library').hidden = !state.config.providers.emby;
+  $('#library-results').replaceChildren();
+  $('#library-note').textContent = '';
+  if (!state.config.providers.emby) return;
+  try {
+    const { results } = await api('GET', `/api/emby/discover?media=${ctx.media}&decade=${ctx.decade}&criterion=${enc(ctx.criterion)}`);
+    if (state.cellCtx !== ctx) return;
+    state.library = results;
+    renderLibrary();
+  } catch (err) {
+    if (state.cellCtx === ctx) $('#library-note').textContent = err.message;
+  }
+}
+
+function renderLibrary() {
+  if (!state.library) return;
+  const { media: m, decade, criterion } = state.cellCtx;
+  const typed = $('#search-q').value.trim();
+  const q = norm(typed);
+  const shown = state.library.filter((r) => !q || norm(`${r.title} ${r.artist ?? ''}`).includes(q)).slice(0, 60);
+  $('#library-note').textContent = shown.length ? '' : typed ? `Nothing in Emby from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing in Emby from the ${decadeLong(decade)}.`;
+  $('#library-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: r.match ? criterion : undefined }, m)));
+}
+
+$('#search-q').addEventListener('input', renderLibrary);
+
+const resultRow = (r, m) => el('li', {},
+  el('button', { type: 'button', onclick: () => pick(r) },
+    thumb(r, m),
+    el('span', {}, el('strong', {}, r.title), el('span', { class: 'sub', style: 'display:block' }, [r.artist, yearText(r, m), r.note].filter(Boolean).join(', ')))));
 
 function renderRankChoice() {
   const { media: m, decade, criterion } = state.cellCtx;
@@ -683,10 +689,7 @@ $('#search-form').addEventListener('submit', async (ev) => {
   const res = await api('GET', `/api/search?media=${m}&decade=${decade}&q=${enc(q)}`).catch((err) => ({ results: [], reason: err.message }));
   $('#search-note').textContent = res.reason ?? (res.results.length ? '' : `No ${MEDIA_WORD[m]}s from the ${decadeLong(decade)} match “${q}”.`);
   if (res.reason) $('#manual').open = true;
-  $('#results').replaceChildren(...res.results.map((r) => el('li', {},
-    el('button', { type: 'button', onclick: () => pick(r) },
-      thumb(r, m),
-      el('span', {}, el('strong', {}, r.title), el('span', { class: 'sub', style: 'display:block' }, [r.artist, yearText(r, m), r.note].filter(Boolean).join(', ')))))));
+  $('#results').replaceChildren(...res.results.map((r) => resultRow(r, m)));
 });
 
 $('#manual-form').addEventListener('submit', (ev) => {
@@ -703,6 +706,8 @@ async function pick(raw) {
   delete item.overview;
   delete item.source;
   delete item.note;
+  delete item.emby;
+  delete item.match;
   // Fill IMDb id and airing span from TMDb before adding.
   if (item.tmdb && m !== 'music') {
     try { item = { ...item, ...stripEmpty(await api('GET', `/api/details?media=${m}&tmdb=${item.tmdb}`)) }; } catch { /* keep what search gave */ }
@@ -763,6 +768,33 @@ function renderEditor() {
   const starters = state.config.starter.criteria[state.view].filter((s) => !crit.some((c) => sameCrit(c, s)));
   $('#starter-note').textContent = starters.length ? 'Starter genres:' : '';
   $('#starters').replaceChildren(...starters.map((s) => el('button', { type: 'button', onclick: () => critOp({ op: 'add', name: s }) }, `+ ${s}`)));
+  renderEmbyGenres();
+}
+
+// EMBY-10: the library's genres as criteria, most-held first; none the matrix has or the starters offer.
+async function renderEmbyGenres() {
+  const m = state.view;
+  const note = $('#emby-genre-note');
+  const box = $('#emby-genres');
+  note.textContent = '';
+  box.replaceChildren();
+  if (!state.config.providers.emby) return;
+  // Starters and criteria both count, so 'sci-fi' keeps 'Science Fiction' off the list.
+  const taken = [...matrix().criteria, ...state.config.starter.criteria[m]];
+  let genres;
+  try {
+    ({ genres } = await api('GET', `/api/emby/genres?media=${m}&taken=${taken.map(enc).join(',')}`));
+  } catch (err) {
+    note.textContent = err.message;
+    return;
+  }
+  if (state.view !== m) return;
+  const offer = genres.slice(0, 24);
+  note.textContent = offer.length ? 'Emby genres:' : '';
+  box.replaceChildren(...offer.map((g) => {
+    const name = g.name.toLocaleLowerCase();
+    return el('button', { type: 'button', 'aria-label': `Add ${name}, ${g.count} in Emby`, onclick: () => critOp({ op: 'add', name }) }, `+ ${name} `, el('span', { class: 'count' }, String(g.count)));
+  }));
 }
 
 async function saveDecades() {
@@ -800,8 +832,9 @@ function syncTabs() {
   $('#home-view').hidden = state.view !== 'home';
   $('#matrix-view').hidden = !MEDIA.includes(state.view);
   $('#title-view').hidden = state.view !== 'title';
-  updateDock();
   $('#edit-matrix').hidden = state.blendOn;
+  // EMBY-08: movies and music only, and never a blend.
+  $('#emby-playlist').hidden = state.blendOn || !state.config?.providers.emby || !['movie', 'music'].includes(state.view);
   syncBlendUi();
 }
 
@@ -877,7 +910,7 @@ async function reloadTitle() {
   renderTitle();
   const full = await api('GET', url).catch((err) => ({ about: {}, reason: err.message }));
   if (token !== reloadTitle.token || state.view !== 'title' || state.title?.key !== key || !state.title.data) return;
-  state.title.data = { ...state.title.data, about: full.about ?? {}, reason: full.reason, pending: false };
+  state.title.data = { ...state.title.data, about: full.about ?? {}, reason: full.reason, emby: full.emby, pending: false };
   renderHero();
   renderTitle();
 }
@@ -885,7 +918,7 @@ async function reloadTitle() {
 const backButton = () => el('button', { type: 'button', class: 'ghost back', onclick: () => history.back() }, 'Back');
 
 function renderTitle() {
-  const { media: m, item, about, reason, appearances } = state.title.data;
+  const { media: m, item, about, reason, appearances, emby } = state.title.data;
   const entry = { ...item, ...stripEmpty({ backdrop: about.backdrop, poster: about.poster }) };
   const facts = [];
   const fact = (label, value) => {
@@ -930,6 +963,7 @@ function renderTitle() {
     el('div', { class: `title-body${poster ? '' : ' no-art'}` },
       poster,
       el('div', { class: 'title-facts' },
+        emby && el('p', { class: 'play' }, el('button', { type: 'button', class: 'primary', onclick: () => playTitle(m, emby, item.title) }, 'Play')),
         about.tagline && el('p', { class: 'tagline' }, about.tagline),
         about.overview && el('p', { class: 'overview' }, about.overview),
         facts.length > 0 && el('dl', {}, facts),
@@ -943,6 +977,62 @@ function renderTitle() {
           el('h2', { id: 'where-head' }, appearances.some((a) => a.rank === 1) ? 'Where it’s a GOAT' : 'Where it’s picked'),
           el('ul', {}, where)))));
 }
+
+// ---- Emby (EMBY-03..08) ----------------------------------------------------------------
+
+/** EMBY-03/04: choose a client to play on; with none taking remote control, Emby's web app. */
+async function playTitle(m, emby, title) {
+  let sessions;
+  try {
+    ({ sessions } = await api('GET', `/api/emby/sessions?media=${m}`));
+  } catch (err) {
+    toast(err.message, { error: true });
+    return;
+  }
+  // A blocked pop-up leaves the dialog, holding just the web app link.
+  if (!sessions.length && window.open(emby.web, '_blank', 'noopener')) return;
+  $('#play-title').textContent = `Play ${title} on`;
+  $('#devices').replaceChildren(
+    ...sessions.map((s) => el('li', {}, el('button', { type: 'button', onclick: () => playOn(s, m, emby, title) },
+      el('strong', {}, s.device), el('span', { class: 'sub' }, [s.client, s.user, s.lastActive && `active ${ago(s.lastActive)}`].filter(Boolean).join(', '))))),
+    el('li', {}, el('a', { href: emby.web, target: '_blank', rel: 'noopener', onclick: () => $('#play-dialog').close() }, 'Emby web app')));
+  $('#play-dialog').showModal();
+}
+
+function ago(iso) {
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (!(min >= 2)) return 'just now';
+  if (min < 60) return `${min} minutes ago`;
+  const h = Math.round(min / 60);
+  if (h < 36) return h === 1 ? 'an hour ago' : `${h} hours ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+async function playOn(s, m, emby, title) {
+  $('#play-dialog').close();
+  try {
+    await api('POST', '/api/emby/play', { session: s.id, media: m, item: emby.id });
+    toast(`Playing ${title} on ${s.device}`);
+  } catch (err) {
+    toast(err.message, { error: true });
+  }
+}
+
+// EMBY-05..07: this profile's GOATs, saved to their Emby account.
+$('#emby-playlist').addEventListener('click', async (ev) => {
+  const b = ev.currentTarget;
+  b.disabled = true;
+  try {
+    const out = await api('POST', '/api/emby/playlist', { profile: state.profile.id, media: state.view });
+    toast(`${out.replaced ? 'Updated' : 'Saved'} “${out.name}” for ${out.user}: ${out.goats} of ${out.of} GOATs`, {
+      action: { label: 'Open', run: () => window.open(out.web, '_blank', 'noopener') },
+    });
+  } catch (err) {
+    toast(err.message, { error: true });
+  } finally {
+    b.disabled = false;
+  }
+});
 
 /** The crown, small: the Make GOAT button in a stack row, where a word would crowd the title. */
 function crownIcon() {

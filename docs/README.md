@@ -50,6 +50,7 @@ You need [Node.js](https://nodejs.org) 22 or later and
 - [Using media-goat](/using.md): the grid, stacks, adding picks, and the keyboard.
 - [Blend](/blend.md): combining profiles to find the vibe.
 - [Connect TMDb](/tmdb.md): the one key media-goat needs.
+- [Connect Emby](/emby.md): play picks, save GOAT playlists, and browse your library while you pick.
 - [Your data](/data.md): where profiles live, and editing them by hand.
 
 > [!WARNING]
