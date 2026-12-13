@@ -1,0 +1,18 @@
+{
+  "name": "media-goat",
+  "version": "0.1.0",
+  "description": "Your greatest-of-all-time picks for movies, TV and music, by decade and criterion.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@bgotink/kdl": "^0.4.2"
+  }
+}

@@ -1,0 +1,6 @@
+- [Home](/README.md)
+- [Using media-goat](/using.md)
+- [Blend](/blend.md)
+- [Connect TMDb](/tmdb.md)
+- [Your data](/data.md)
+- [Requirements](/SPEC.md)

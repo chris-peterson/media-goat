@@ -1,2 +1,50 @@
 # media-goat
-Manage your G.O.A.T. media
+
+**[Read the docs](docs/README.md)**
+
+Your greatest-of-all-time movies, TV shows and albums, as a grid of decades
+and criteria, with a blended view for deciding what to put on together.
+How to use it, including getting API keys, is in the docs; this page is for
+working on the code.
+
+## Develop
+
+```sh
+just install   # one dependency: a KDL parser
+just demo      # serve the samples from a working copy in .demo/ (just demo-reset to start over)
+just test      # the whole suite; no network needed
+just docs      # preview the docs site
+```
+
+Bare `just` lists every recipe. Requirements are in [SPEC.md](SPEC.md) and
+their coverage in [STATUS.md](STATUS.md), both kept with
+[sextant](https://github.com/chris-peterson/sextant). Layout and the
+invariants that are easy to break are in [AGENTS.md](AGENTS.md).
+
+## External services
+
+Every outside call goes through the server; the page in the browser talks only
+to `127.0.0.1`. Responses and images are cached under `data/cache/`.
+
+| Service | What media-goat uses it for | Auth | Limits and terms | Code |
+|---------|-----------------------------|------|------------------|------|
+| [TMDb API](https://developer.themoviedb.org) | Movie and TV search; details for a pick (IMDb id, a show's first and last aired years); backdrop and poster URLs | `TMDB_API_KEY`: a v3 key (sent as `api_key`) or a v4 read token (sent as a bearer header), told apart by length | Free for non-commercial use; the [terms](https://www.themoviedb.org/api-terms-of-use) require attribution wherever TMDb data is shown. The docs' TMDb page carries the line; the app does not, which is fine for personal use but needs revisiting before sharing it more widely | `server/providers/tmdb.js` |
+| TMDb images (`image.tmdb.org`) | The backdrop and poster files themselves, through `/api/image` | None | Same terms | `server/index.js` (`serveImage`, `serveArt`) |
+| [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) | Album search: release groups of primary type Album, never tracks | None, but a [meaningful User-Agent](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) naming the project is required | At most one request a second; a 503 means slow down. The provider queues requests and backs off | `server/providers/musicbrainz.js` |
+| [Cover Art Archive](https://coverartarchive.org) | Album covers, by release-group id (`/release-group/<mbid>/front-500`), through `/api/image` | None | Redirects to `archive.org`; a release group with no cover returns 404 | `server/providers/musicbrainz.js` (`coverUrl`) |
+
+IMDb itself is never called: the app links to `imdb.com/title/<id>` using the
+id TMDb supplies. `/api/image` fetches only from `image.tmdb.org` and
+`coverartarchive.org`, so it can't be used to reach anything else.
+
+## Roadmap
+
+Not yet committed, so not in the spec:
+
+- An Emby plugin or launcher that runs on Apple TV as a home screen. The
+  keyboard-driven grid is meant to carry over to a remote.
+- Find similar and suggestions.
+
+## License
+
+MIT

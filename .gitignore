@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/cache/
+.playwright-mcp/
+docs/SPEC.md
+.demo/

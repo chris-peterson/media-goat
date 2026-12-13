@@ -1,0 +1,1485 @@
+{
+ "movie|1917 (2019)": {
+  "title": "1917",
+  "year": 2019,
+  "tmdb": 530915,
+  "imdb": "tt8579674"
+ },
+ "movie|2001: A Space Odyssey (1968)": {
+  "title": "2001: A Space Odyssey",
+  "year": 1968,
+  "tmdb": 62,
+  "imdb": "tt0062622"
+ },
+ "movie|Aftersun (2022)": {
+  "title": "Aftersun",
+  "year": 2022,
+  "tmdb": 965150,
+  "imdb": "tt19770238"
+ },
+ "movie|Alien (1979)": {
+  "title": "Alien",
+  "year": 1979,
+  "tmdb": 348,
+  "imdb": "tt0078748"
+ },
+ "movie|Aliens (1986)": {
+  "title": "Aliens",
+  "year": 1986,
+  "tmdb": 679,
+  "imdb": "tt0090605"
+ },
+ "movie|All Quiet on the Western Front (2022)": {
+  "title": "All Quiet on the Western Front",
+  "year": 2022,
+  "tmdb": 49046,
+  "imdb": "tt1016150"
+ },
+ "movie|Amélie (2001)": {
+  "title": "Amélie",
+  "year": 2001,
+  "tmdb": 194,
+  "imdb": "tt0211915"
+ },
+ "movie|Annie Hall (1977)": {
+  "title": "Annie Hall",
+  "year": 1977,
+  "tmdb": 703,
+  "imdb": "tt0075686"
+ },
+ "movie|Apocalypse Now (1979)": {
+  "title": "Apocalypse Now",
+  "year": 1979,
+  "tmdb": 28,
+  "imdb": "tt0078788"
+ },
+ "movie|Atonement (2007)": {
+  "title": "Atonement",
+  "year": 2007,
+  "tmdb": 4347,
+  "imdb": "tt0783233"
+ },
+ "movie|Baby Driver (2017)": {
+  "title": "Baby Driver",
+  "year": 2017,
+  "tmdb": 339403,
+  "imdb": "tt3890160"
+ },
+ "movie|Before Sunrise (1995)": {
+  "title": "Before Sunrise",
+  "year": 1995,
+  "tmdb": 76,
+  "imdb": "tt0112471"
+ },
+ "movie|Before Sunset (2004)": {
+  "title": "Before Sunset",
+  "year": 2004,
+  "tmdb": 80,
+  "imdb": "tt0381681"
+ },
+ "movie|Black Hawk Down (2001)": {
+  "title": "Black Hawk Down",
+  "year": 2001,
+  "tmdb": 855,
+  "imdb": "tt0265086"
+ },
+ "movie|Blade Runner (1982)": {
+  "title": "Blade Runner",
+  "year": 1982,
+  "tmdb": 78,
+  "imdb": "tt0083658"
+ },
+ "movie|Breakfast at Tiffany's (1961)": {
+  "title": "Breakfast at Tiffany's",
+  "year": 1961,
+  "tmdb": 164,
+  "imdb": "tt0054698"
+ },
+ "movie|Brokeback Mountain (2005)": {
+  "title": "Brokeback Mountain",
+  "year": 2005,
+  "tmdb": 142,
+  "imdb": "tt0388795"
+ },
+ "movie|Bullitt (1968)": {
+  "title": "Bullitt",
+  "year": 1968,
+  "tmdb": 916,
+  "imdb": "tt0062765"
+ },
+ "movie|Call Me by Your Name (2017)": {
+  "title": "Call Me by Your Name",
+  "year": 2017,
+  "tmdb": 398818,
+  "imdb": "tt5726616"
+ },
+ "movie|Children of Men (2006)": {
+  "title": "Children of Men",
+  "year": 2006,
+  "tmdb": 9693,
+  "imdb": "tt0206634"
+ },
+ "movie|Civil War (2024)": {
+  "title": "Civil War",
+  "year": 2024,
+  "tmdb": 929590,
+  "imdb": "tt17279496"
+ },
+ "movie|Coco (2017)": {
+  "title": "Coco",
+  "year": 2017,
+  "tmdb": 354912,
+  "imdb": "tt2380307"
+ },
+ "movie|Das Boot (1981)": {
+  "title": "Das Boot",
+  "year": 1981,
+  "tmdb": 387,
+  "imdb": "tt0082096"
+ },
+ "movie|Dead Poets Society (1989)": {
+  "title": "Dead Poets Society",
+  "year": 1989,
+  "tmdb": 207,
+  "imdb": "tt0097165"
+ },
+ "movie|Death Proof (2007)": {
+  "title": "Death Proof",
+  "year": 2007,
+  "tmdb": 1991,
+  "imdb": "tt1028528"
+ },
+ "movie|Die Hard (1988)": {
+  "title": "Die Hard",
+  "year": 1988,
+  "tmdb": 562,
+  "imdb": "tt0095016"
+ },
+ "movie|Dirty Harry (1971)": {
+  "title": "Dirty Harry",
+  "year": 1971,
+  "tmdb": 984,
+  "imdb": "tt0066999"
+ },
+ "movie|District 9 (2009)": {
+  "title": "District 9",
+  "year": 2009,
+  "tmdb": 17654,
+  "imdb": "tt1136608"
+ },
+ "movie|Drive (2011)": {
+  "title": "Drive",
+  "year": 2011,
+  "tmdb": 64690,
+  "imdb": "tt0780504"
+ },
+ "movie|Dune (2021)": {
+  "title": "Dune",
+  "year": 2021,
+  "tmdb": 438631,
+  "imdb": "tt1160419"
+ },
+ "movie|Dune: Part Two (2024)": {
+  "title": "Dune: Part Two",
+  "year": 2024,
+  "tmdb": 693134,
+  "imdb": "tt15239678"
+ },
+ "movie|Dunkirk (2017)": {
+  "title": "Dunkirk",
+  "year": 2017,
+  "tmdb": 374720,
+  "imdb": "tt5013056"
+ },
+ "movie|Edge of Tomorrow (2014)": {
+  "title": "Edge of Tomorrow",
+  "year": 2014,
+  "tmdb": 137113,
+  "imdb": "tt1631867"
+ },
+ "movie|Enter the Dragon (1973)": {
+  "title": "Enter the Dragon",
+  "year": 1973,
+  "tmdb": 9461,
+  "imdb": "tt0070034"
+ },
+ "movie|Eternal Sunshine of the Spotless Mind (2004)": {
+  "title": "Eternal Sunshine of the Spotless Mind",
+  "year": 2004,
+  "tmdb": 38,
+  "imdb": "tt0338013"
+ },
+ "movie|Ford v Ferrari (2019)": {
+  "title": "Ford v Ferrari",
+  "year": 2019,
+  "tmdb": 359724,
+  "imdb": "tt1950186"
+ },
+ "movie|Full Metal Jacket (1987)": {
+  "title": "Full Metal Jacket",
+  "year": 1987,
+  "tmdb": 600,
+  "imdb": "tt0093058"
+ },
+ "movie|Gladiator (2000)": {
+  "title": "Gladiator",
+  "year": 2000,
+  "tmdb": 98,
+  "imdb": "tt0172495"
+ },
+ "movie|Good Will Hunting (1997)": {
+  "title": "Good Will Hunting",
+  "year": 1997,
+  "tmdb": 489,
+  "imdb": "tt0119217"
+ },
+ "movie|Goodfellas (1990)": {
+  "title": "GoodFellas",
+  "year": 1990,
+  "tmdb": 769,
+  "imdb": "tt0099685"
+ },
+ "movie|Harold and Maude (1971)": {
+  "title": "Harold and Maude",
+  "year": 1971,
+  "tmdb": 343,
+  "imdb": "tt0067185"
+ },
+ "movie|Heat (1995)": {
+  "title": "Heat",
+  "year": 1995,
+  "tmdb": 949,
+  "imdb": "tt0113277"
+ },
+ "movie|Inception (2010)": {
+  "title": "Inception",
+  "year": 2010,
+  "tmdb": 27205,
+  "imdb": "tt1375666"
+ },
+ "movie|Interstellar (2014)": {
+  "title": "Interstellar",
+  "year": 2014,
+  "tmdb": 157336,
+  "imdb": "tt0816692"
+ },
+ "movie|Jaws (1975)": {
+  "title": "Jaws",
+  "year": 1975,
+  "tmdb": 578,
+  "imdb": "tt0073195"
+ },
+ "movie|John Wick (2014)": {
+  "title": "John Wick",
+  "year": 2014,
+  "tmdb": 245891,
+  "imdb": "tt2911666"
+ },
+ "movie|John Wick: Chapter 4 (2023)": {
+  "title": "John Wick: Chapter 4",
+  "year": 2023,
+  "tmdb": 603692,
+  "imdb": "tt10366206"
+ },
+ "movie|Kill Bill: Vol. 1 (2003)": {
+  "title": "Kill Bill: Vol. 1",
+  "year": 2003,
+  "tmdb": 24,
+  "imdb": "tt0266697"
+ },
+ "movie|Kramer vs. Kramer (1979)": {
+  "title": "Kramer vs. Kramer",
+  "year": 1979,
+  "tmdb": 12102,
+  "imdb": "tt0079417"
+ },
+ "movie|Lady Bird (2017)": {
+  "title": "Lady Bird",
+  "year": 2017,
+  "tmdb": 391713,
+  "imdb": "tt4925292"
+ },
+ "movie|Lethal Weapon (1987)": {
+  "title": "Lethal Weapon",
+  "year": 1987,
+  "tmdb": 941,
+  "imdb": "tt0093409"
+ },
+ "movie|Little Women (1994)": {
+  "title": "Little Women",
+  "year": 1994,
+  "tmdb": 9587,
+  "imdb": "tt0110367"
+ },
+ "movie|Little Women (2019)": {
+  "title": "Little Women",
+  "year": 2019,
+  "tmdb": 331482,
+  "imdb": "tt3281548"
+ },
+ "movie|Lost in Translation (2003)": {
+  "title": "Lost in Translation",
+  "year": 2003,
+  "tmdb": 153,
+  "imdb": "tt0335266"
+ },
+ "movie|Love Story (1970)": {
+  "title": "Love Story",
+  "year": 1970,
+  "tmdb": 9062,
+  "imdb": "tt0066011"
+ },
+ "movie|Mad Max 2 (1981)": {
+  "title": "Mad Max 2",
+  "year": 1981,
+  "tmdb": 8810,
+  "imdb": "tt0082694"
+ },
+ "movie|Mad Max: Fury Road (2015)": {
+  "title": "Mad Max: Fury Road",
+  "year": 2015,
+  "tmdb": 76341,
+  "imdb": "tt1392190"
+ },
+ "movie|Manchester by the Sea (2016)": {
+  "title": "Manchester by the Sea",
+  "year": 2016,
+  "tmdb": 334541,
+  "imdb": "tt4034228"
+ },
+ "movie|Marriage Story (2019)": {
+  "title": "Marriage Story",
+  "year": 2019,
+  "tmdb": 492188,
+  "imdb": "tt7653254"
+ },
+ "movie|Mission: Impossible - Fallout (2018)": {
+  "title": "Mission: Impossible - Fallout",
+  "year": 2018,
+  "tmdb": 353081,
+  "imdb": "tt4912910"
+ },
+ "movie|Moonlight (2016)": {
+  "title": "Moonlight",
+  "year": 2016,
+  "tmdb": 376867,
+  "imdb": "tt4975722"
+ },
+ "movie|Moonstruck (1987)": {
+  "title": "Moonstruck",
+  "year": 1987,
+  "tmdb": 2039,
+  "imdb": "tt0093565"
+ },
+ "movie|No Country for Old Men (2007)": {
+  "title": "No Country for Old Men",
+  "year": 2007,
+  "tmdb": 6977,
+  "imdb": "tt0477348"
+ },
+ "movie|One Flew Over the Cuckoo's Nest (1975)": {
+  "title": "One Flew Over the Cuckoo's Nest",
+  "year": 1975,
+  "tmdb": 510,
+  "imdb": "tt0073486"
+ },
+ "movie|Oppenheimer (2023)": {
+  "title": "Oppenheimer",
+  "year": 2023,
+  "tmdb": 872585,
+  "imdb": "tt15398776"
+ },
+ "movie|Ordinary People (1980)": {
+  "title": "Ordinary People",
+  "year": 1980,
+  "tmdb": 16619,
+  "imdb": "tt0081283"
+ },
+ "movie|Paddington 2 (2017)": {
+  "title": "Paddington 2",
+  "year": 2017,
+  "tmdb": 346648,
+  "imdb": "tt4468740"
+ },
+ "movie|Past Lives (2023)": {
+  "title": "Past Lives",
+  "year": 2023,
+  "tmdb": 666277,
+  "imdb": "tt13238346"
+ },
+ "movie|Planet of the Apes (1968)": {
+  "title": "Planet of the Apes",
+  "year": 1968,
+  "tmdb": 871,
+  "imdb": "tt0063442"
+ },
+ "movie|Platoon (1986)": {
+  "title": "Platoon",
+  "year": 1986,
+  "tmdb": 792,
+  "imdb": "tt0091763"
+ },
+ "movie|Portrait of a Lady on Fire (2019)": {
+  "title": "Portrait of a Lady on Fire",
+  "year": 2019,
+  "tmdb": 531428,
+  "imdb": "tt8613070"
+ },
+ "movie|Predator (1987)": {
+  "title": "Predator",
+  "year": 1987,
+  "tmdb": 106,
+  "imdb": "tt0093773"
+ },
+ "movie|Pride & Prejudice (2005)": {
+  "title": "Pride & Prejudice",
+  "year": 2005,
+  "tmdb": 4348,
+  "imdb": "tt0414387"
+ },
+ "movie|Raging Bull (1980)": {
+  "title": "Raging Bull",
+  "year": 1980,
+  "tmdb": 1578,
+  "imdb": "tt0081398"
+ },
+ "movie|Raiders of the Lost Ark (1981)": {
+  "title": "Raiders of the Lost Ark",
+  "year": 1981,
+  "tmdb": 85,
+  "imdb": "tt0082971"
+ },
+ "movie|Ronin (1998)": {
+  "title": "Ronin",
+  "year": 1998,
+  "tmdb": 8195,
+  "imdb": "tt0122690"
+ },
+ "movie|Saving Private Ryan (1998)": {
+  "title": "Saving Private Ryan",
+  "year": 1998,
+  "tmdb": 857,
+  "imdb": "tt0120815"
+ },
+ "movie|Scarface (1983)": {
+  "title": "Scarface",
+  "year": 1983,
+  "tmdb": 111,
+  "imdb": "tt0086250"
+ },
+ "movie|Schindler's List (1993)": {
+  "title": "Schindler's List",
+  "year": 1993,
+  "tmdb": 424,
+  "imdb": "tt0108052"
+ },
+ "movie|Se7en (1995)": {
+  "title": "Se7en",
+  "year": 1995,
+  "tmdb": 807,
+  "imdb": "tt0114369"
+ },
+ "movie|Sense and Sensibility (1995)": {
+  "title": "Sense and Sensibility",
+  "year": 1995,
+  "tmdb": 4584,
+  "imdb": "tt0114388"
+ },
+ "movie|Sicario (2015)": {
+  "title": "Sicario",
+  "year": 2015,
+  "tmdb": 273481,
+  "imdb": "tt3397884"
+ },
+ "movie|Smokey and the Bandit (1977)": {
+  "title": "Smokey and the Bandit",
+  "year": 1977,
+  "tmdb": 11006,
+  "imdb": "tt0076729"
+ },
+ "movie|Speed (1994)": {
+  "title": "Speed",
+  "year": 1994,
+  "tmdb": 1637,
+  "imdb": "tt0111257"
+ },
+ "movie|Star Wars (1977)": {
+  "title": "Star Wars",
+  "year": 1977,
+  "tmdb": 11,
+  "imdb": "tt0076759"
+ },
+ "movie|Steel Magnolias (1989)": {
+  "title": "Steel Magnolias",
+  "year": 1989,
+  "tmdb": 10860,
+  "imdb": "tt0098384"
+ },
+ "movie|Taxi Driver (1976)": {
+  "title": "Taxi Driver",
+  "year": 1976,
+  "tmdb": 103,
+  "imdb": "tt0075314"
+ },
+ "movie|Terminator 2: Judgment Day (1991)": {
+  "title": "Terminator 2: Judgment Day",
+  "year": 1991,
+  "tmdb": 280,
+  "imdb": "tt0103064"
+ },
+ "movie|Terms of Endearment (1983)": {
+  "title": "Terms of Endearment",
+  "year": 1983,
+  "tmdb": 11050,
+  "imdb": "tt0086425"
+ },
+ "movie|The Apartment (1960)": {
+  "title": "The Apartment",
+  "year": 1960,
+  "tmdb": 284,
+  "imdb": "tt0053604"
+ },
+ "movie|The Blues Brothers (1980)": {
+  "title": "The Blues Brothers",
+  "year": 1980,
+  "tmdb": 525,
+  "imdb": "tt0080455"
+ },
+ "movie|The Bourne Identity (2002)": {
+  "title": "The Bourne Identity",
+  "year": 2002,
+  "tmdb": 2501,
+  "imdb": "tt0258463"
+ },
+ "movie|The Bourne Ultimatum (2007)": {
+  "title": "The Bourne Ultimatum",
+  "year": 2007,
+  "tmdb": 2503,
+  "imdb": "tt0440963"
+ },
+ "movie|The Dark Knight (2008)": {
+  "title": "The Dark Knight",
+  "year": 2008,
+  "tmdb": 155,
+  "imdb": "tt0468569"
+ },
+ "movie|The Deer Hunter (1978)": {
+  "title": "The Deer Hunter",
+  "year": 1978,
+  "tmdb": 11778,
+  "imdb": "tt0077416"
+ },
+ "movie|The Departed (2006)": {
+  "title": "The Departed",
+  "year": 2006,
+  "tmdb": 1422,
+  "imdb": "tt0407887"
+ },
+ "movie|The Dirty Dozen (1967)": {
+  "title": "The Dirty Dozen",
+  "year": 1967,
+  "tmdb": 1654,
+  "imdb": "tt0061578"
+ },
+ "movie|The Empire Strikes Back (1980)": {
+  "title": "The Empire Strikes Back",
+  "year": 1980,
+  "tmdb": 1891,
+  "imdb": "tt0080684"
+ },
+ "movie|The French Connection (1971)": {
+  "title": "The French Connection",
+  "year": 1971,
+  "tmdb": 1051,
+  "imdb": "tt0067116"
+ },
+ "movie|The Godfather (1972)": {
+  "title": "The Godfather",
+  "year": 1972,
+  "tmdb": 238,
+  "imdb": "tt0068646"
+ },
+ "movie|The Good, the Bad and the Ugly (1966)": {
+  "title": "The Good, the Bad and the Ugly",
+  "year": 1966,
+  "tmdb": 429,
+  "imdb": "tt0060196"
+ },
+ "movie|The Graduate (1967)": {
+  "title": "The Graduate",
+  "year": 1967,
+  "tmdb": 37247,
+  "imdb": "tt0061722"
+ },
+ "movie|The Great Escape (1963)": {
+  "title": "The Great Escape",
+  "year": 1963,
+  "tmdb": 5925,
+  "imdb": "tt0057115"
+ },
+ "movie|The Holdovers (2023)": {
+  "title": "The Holdovers",
+  "year": 2023,
+  "tmdb": 840430,
+  "imdb": "tt14849194"
+ },
+ "movie|The Hurt Locker (2008)": {
+  "title": "The Hurt Locker",
+  "year": 2008,
+  "tmdb": 12162,
+  "imdb": "tt0887912"
+ },
+ "movie|The Matrix (1999)": {
+  "title": "The Matrix",
+  "year": 1999,
+  "tmdb": 603,
+  "imdb": "tt0133093"
+ },
+ "movie|The Princess Bride (1987)": {
+  "title": "The Princess Bride",
+  "year": 1987,
+  "tmdb": 2493,
+  "imdb": "tt0093779"
+ },
+ "movie|The Raid (2011)": {
+  "title": "The Raid",
+  "year": 2012,
+  "tmdb": 94329,
+  "imdb": "tt1899353"
+ },
+ "movie|The Rock (1996)": {
+  "title": "The Rock",
+  "year": 1996,
+  "tmdb": 9802,
+  "imdb": "tt0117500"
+ },
+ "movie|The Shawshank Redemption (1994)": {
+  "title": "The Shawshank Redemption",
+  "year": 1994,
+  "tmdb": 278,
+  "imdb": "tt0111161"
+ },
+ "movie|The Silence of the Lambs (1991)": {
+  "title": "The Silence of the Lambs",
+  "year": 1991,
+  "tmdb": 274,
+  "imdb": "tt0102926"
+ },
+ "movie|The Sound of Music (1965)": {
+  "title": "The Sound of Music",
+  "year": 1965,
+  "tmdb": 15121,
+  "imdb": "tt0059742"
+ },
+ "movie|The Terminator (1984)": {
+  "title": "The Terminator",
+  "year": 1984,
+  "tmdb": 218,
+  "imdb": "tt0088247"
+ },
+ "movie|The Thin Red Line (1998)": {
+  "title": "The Thin Red Line",
+  "year": 1998,
+  "tmdb": 8741,
+  "imdb": "tt0120863"
+ },
+ "movie|The Thing (1982)": {
+  "title": "The Thing",
+  "year": 1982,
+  "tmdb": 1091,
+  "imdb": "tt0084787"
+ },
+ "movie|The Way We Were (1973)": {
+  "title": "The Way We Were",
+  "year": 1973,
+  "tmdb": 10236,
+  "imdb": "tt0070903"
+ },
+ "movie|There Will Be Blood (2007)": {
+  "title": "There Will Be Blood",
+  "year": 2007,
+  "tmdb": 7345,
+  "imdb": "tt0469494"
+ },
+ "movie|To Kill a Mockingbird (1962)": {
+  "title": "To Kill a Mockingbird",
+  "year": 1962,
+  "tmdb": 595,
+  "imdb": "tt0056592"
+ },
+ "movie|To Live and Die in L.A. (1985)": {
+  "title": "To Live and Die in L.A.",
+  "year": 1985,
+  "tmdb": 9846,
+  "imdb": "tt0090180"
+ },
+ "movie|Top Gun: Maverick (2022)": {
+  "title": "Top Gun: Maverick",
+  "year": 2022,
+  "tmdb": 361743,
+  "imdb": "tt1745960"
+ },
+ "movie|Uncut Gems (2019)": {
+  "title": "Uncut Gems",
+  "year": 2019,
+  "tmdb": 473033,
+  "imdb": "tt5727208"
+ },
+ "movie|Up (2009)": {
+  "title": "Up",
+  "year": 2009,
+  "tmdb": 14160,
+  "imdb": "tt1049413"
+ },
+ "movie|Vanishing Point (1971)": {
+  "title": "Vanishing Point",
+  "year": 1971,
+  "tmdb": 11951,
+  "imdb": "tt0067927"
+ },
+ "movie|When Harry Met Sally... (1989)": {
+  "title": "When Harry Met Sally...",
+  "year": 1989,
+  "tmdb": 639,
+  "imdb": "tt0098635"
+ },
+ "movie|Whiplash (2014)": {
+  "title": "Whiplash",
+  "year": 2014,
+  "tmdb": 244786,
+  "imdb": "tt2582802"
+ },
+ "movie|You've Got Mail (1998)": {
+  "title": "You've Got Mail",
+  "year": 1998,
+  "tmdb": 9489,
+  "imdb": "tt0128853"
+ },
+ "music|21 / Adele (2011)": {
+  "title": "21",
+  "artist": "Adele",
+  "year": 2011,
+  "mbid": "e4174758-d333-4a8e-a31f-dd0edd51518e"
+ },
+ "music|Abbey Road / The Beatles (1969)": {
+  "title": "Abbey Road",
+  "artist": "The Beatles",
+  "year": 1969,
+  "mbid": "9162580e-5df4-32de-80cc-f45a8d8a9b1d"
+ },
+ "music|Alive! / KISS (1975)": {
+  "title": "Alive!",
+  "artist": "KISS",
+  "year": 1975,
+  "mbid": "aa876c87-138c-339b-8176-abacb4e45259"
+ },
+ "music|Appetite for Destruction / Guns N' Roses (1987)": {
+  "title": "Appetite for Destruction",
+  "artist": "Guns N' Roses",
+  "year": 1987,
+  "mbid": "a0b94d0a-210b-4b15-bd1d-93be2196c14a"
+ },
+ "music|Are You Experienced / The Jimi Hendrix Experience (1967)": {
+  "title": "Are You Experienced",
+  "artist": "The Jimi Hendrix Experience",
+  "year": 1967,
+  "mbid": "da40e720-2097-3730-8a7f-0c2ddbff4a96"
+ },
+ "music|Astral Weeks / Van Morrison (1968)": {
+  "title": "Astral Weeks",
+  "artist": "Van Morrison",
+  "year": 1968,
+  "mbid": "7d568f14-d86e-3584-97d0-c1824599de04"
+ },
+ "music|Back in Black / AC/DC (1980)": {
+  "title": "Back in Black",
+  "artist": "AC/DC",
+  "year": 1980,
+  "mbid": "d3bc1a64-7561-3787-b680-0003aa50f8f1"
+ },
+ "music|Blood on the Tracks / Bob Dylan (1975)": {
+  "title": "Blood on the Tracks",
+  "artist": "Bob Dylan",
+  "year": 1975,
+  "mbid": "9c1b8072-eb1d-33d2-af8c-984d46e40902"
+ },
+ "music|Blue / Joni Mitchell (1971)": {
+  "title": "Blue",
+  "artist": "Joni Mitchell",
+  "year": 1971,
+  "mbid": "42d725fb-a8b7-388c-8866-3b02789af326"
+ },
+ "music|Born in the U.S.A. / Bruce Springsteen (1984)": {
+  "title": "Born in the U.S.A.",
+  "artist": "Bruce Springsteen",
+  "year": 1984,
+  "mbid": "3c39a076-8e52-38f2-8076-260d0672fb23"
+ },
+ "music|Born to Run / Bruce Springsteen (1975)": {
+  "title": "Born to Run",
+  "artist": "Bruce Springsteen",
+  "year": 1975,
+  "mbid": "39b22944-7503-3937-8bba-09b17281cc6a"
+ },
+ "music|Boston / Boston (1976)": {
+  "title": "Boston",
+  "artist": "Boston",
+  "year": 1976,
+  "mbid": "f0371fc4-3e22-3d8d-8ce3-4af873ea6f1c"
+ },
+ "music|Brothers / The Black Keys (2010)": {
+  "title": "Brothers",
+  "artist": "The Black Keys",
+  "year": 2010,
+  "mbid": "2a2b851c-bba6-4584-80c0-19af4a55e286"
+ },
+ "music|Car Wheels on a Gravel Road / Lucinda Williams (1998)": {
+  "title": "Car Wheels on a Gravel Road",
+  "artist": "Lucinda Williams",
+  "year": 1998,
+  "mbid": "493de006-33bf-3404-9bb7-1f3b0c22ce05"
+ },
+ "music|Carrie & Lowell / Sufjan Stevens (2015)": {
+  "title": "Carrie & Lowell",
+  "artist": "Sufjan Stevens",
+  "year": 2015,
+  "mbid": "21666540-83c8-4c54-9be1-0363a0848f33"
+ },
+ "music|Court and Spark / Joni Mitchell (1974)": {
+  "title": "Court and Spark",
+  "artist": "Joni Mitchell",
+  "year": 1974,
+  "mbid": "3bd19e28-698e-3b7e-a8ec-f872bf001651"
+ },
+ "music|Damn the Torpedoes / Tom Petty and the Heartbreakers (1979)": {
+  "title": "Damn the Torpedoes",
+  "artist": "Tom Petty and the Heartbreakers",
+  "year": 1979,
+  "mbid": "871631b9-651c-3c2e-88ae-3a2491d9eb6b"
+ },
+ "music|Either/Or / Elliott Smith (1997)": {
+  "title": "Either/Or",
+  "artist": "Elliott Smith",
+  "year": 1997,
+  "mbid": "dfb85157-313b-3f5f-8739-a5162bcb6345"
+ },
+ "music|Elephant / The White Stripes (2003)": {
+  "title": "Elephant",
+  "artist": "The White Stripes",
+  "year": 2003,
+  "mbid": "d85b9684-4277-3565-b89b-115c8b4b7fd3"
+ },
+ "music|Escape / Journey (1981)": {
+  "title": "Escape",
+  "artist": "Journey",
+  "year": 1981,
+  "mbid": "89ed7ed6-4292-3892-b0de-c9c27005c08d"
+ },
+ "music|Exile on Main St. / The Rolling Stones (1972)": {
+  "title": "Exile on Main St.",
+  "artist": "The Rolling Stones",
+  "year": 1972,
+  "mbid": "4838a3c9-fd2b-30a5-83eb-e32545b5d7fc"
+ },
+ "music|For Emma, Forever Ago / Bon Iver (2007)": {
+  "title": "For Emma, Forever Ago",
+  "artist": "Bon Iver",
+  "year": 2007,
+  "mbid": "187935b5-a0a4-3e6f-9684-48b67a5190a1"
+ },
+ "music|Frampton Comes Alive! / Peter Frampton (1976)": {
+  "title": "Frampton Comes Alive!",
+  "artist": "Peter Frampton",
+  "year": 1976,
+  "mbid": "cbf9819e-4a0b-35f1-9b1c-ab34764cf10c"
+ },
+ "music|Full Moon Fever / Tom Petty (1989)": {
+  "title": "Full Moon Fever",
+  "artist": "Tom Petty",
+  "year": 1989,
+  "mbid": "ffbef03e-3651-39db-8a2f-e140dc5aa219"
+ },
+ "music|Golden Hour / Kacey Musgraves (2018)": {
+  "title": "Golden Hour",
+  "artist": "Kacey Musgraves",
+  "year": 2018,
+  "mbid": "56713bde-f9de-4097-bbe3-41d9d7af32c4"
+ },
+ "music|Grace / Jeff Buckley (1994)": {
+  "title": "Grace",
+  "artist": "Jeff Buckley",
+  "year": 1994,
+  "mbid": "ea29c347-696f-3165-986d-7bad1394b178"
+ },
+ "music|Graceland / Paul Simon (1986)": {
+  "title": "Graceland",
+  "artist": "Paul Simon",
+  "year": 1986,
+  "mbid": "19847822-1430-3380-9cf1-bc45545b34ac"
+ },
+ "music|Highway 61 Revisited / Bob Dylan (1965)": {
+  "title": "Highway 61 Revisited",
+  "artist": "Bob Dylan",
+  "year": 1965,
+  "mbid": "fb48b1dc-412f-36aa-8820-1023c08c46c6"
+ },
+ "music|Hotel California / Eagles (1976)": {
+  "title": "Hotel California",
+  "artist": "Eagles",
+  "year": 1976,
+  "mbid": "836f349a-0434-3e8b-a0bc-261f77a9f99c"
+ },
+ "music|I Don't Live Here Anymore / The War on Drugs (2021)": {
+  "title": "I Don't Live Here Anymore",
+  "artist": "The War on Drugs",
+  "year": 2021,
+  "mbid": "af8f5795-7d03-449d-b6ee-65cf4b1e3a95"
+ },
+ "music|Jagged Little Pill / Alanis Morissette (1995)": {
+  "title": "Jagged Little Pill",
+  "artist": "Alanis Morissette",
+  "year": 1995,
+  "mbid": "ee3d18ed-d6a8-37c7-a964-41bbdb6d59f1"
+ },
+ "music|Led Zeppelin / Led Zeppelin (1969)": {
+  "title": "Led Zeppelin",
+  "artist": "Led Zeppelin",
+  "year": 1969,
+  "mbid": "0f18ec88-aa87-38a9-8a65-f03d81763560"
+ },
+ "music|Led Zeppelin IV / Led Zeppelin (1971)": {
+  "title": "Led Zeppelin IV",
+  "artist": "Led Zeppelin",
+  "year": 1971,
+  "mbid": "2e61da88-39e9-3473-81d2-c964cb394952"
+ },
+ "music|Let It Bleed / The Rolling Stones (1969)": {
+  "title": "Let It Bleed",
+  "artist": "The Rolling Stones",
+  "year": 1969,
+  "mbid": "784c0edd-0f37-33a2-9ca5-dff87b4f999c"
+ },
+ "music|Leviathan / Mastodon (2004)": {
+  "title": "Leviathan",
+  "artist": "Mastodon",
+  "year": 2004,
+  "mbid": "7902c486-f670-3336-9850-b4112079d9e6"
+ },
+ "music|Little Earthquakes / Tori Amos (1992)": {
+  "title": "Little Earthquakes",
+  "artist": "Tori Amos",
+  "year": 1991,
+  "mbid": "cb10018e-e795-3b62-b9d6-f143d188e496"
+ },
+ "music|Live at Leeds / The Who (1970)": {
+  "title": "Live at Leeds",
+  "artist": "The Who",
+  "year": 1970,
+  "mbid": "0ba3b960-9b4b-3191-bcc5-1e51169e5955"
+ },
+ "music|Lost in the Dream / The War on Drugs (2014)": {
+  "title": "Lost in the Dream",
+  "artist": "The War on Drugs",
+  "year": 2014,
+  "mbid": "943b191f-616f-4091-8516-0979987b5eef"
+ },
+ "music|MTV Unplugged in New York / Nirvana (1994)": {
+  "title": "MTV Unplugged in New York",
+  "artist": "Nirvana",
+  "year": 1994,
+  "mbid": "fb3770f6-83fb-32b7-85c4-1f522a92287e"
+ },
+ "music|Machine Head / Deep Purple (1972)": {
+  "title": "Machine Head",
+  "artist": "Deep Purple",
+  "year": 1972,
+  "mbid": "d00243c5-adcf-3018-9aa7-1957d7a5a774"
+ },
+ "music|Master of Puppets / Metallica (1986)": {
+  "title": "Master of Puppets",
+  "artist": "Metallica",
+  "year": 1986,
+  "mbid": "3d00fb45-f8ab-3436-a8e1-b4bfc4d66913"
+ },
+ "music|Master of Reality / Black Sabbath (1971)": {
+  "title": "Master of Reality",
+  "artist": "Black Sabbath",
+  "year": 1971,
+  "mbid": "e51e9779-2edc-3b39-959c-299fdb5ed940"
+ },
+ "music|Melodrama / Lorde (2017)": {
+  "title": "Melodrama",
+  "artist": "Lorde",
+  "year": 2017,
+  "mbid": "668e80e0-b35e-4471-9788-0a3d797fe42c"
+ },
+ "music|Metallica / Metallica (1991)": {
+  "title": "Metallica",
+  "artist": "Metallica",
+  "year": 1991,
+  "mbid": "e8f70201-8899-3f0c-9e07-5d6495bc8046"
+ },
+ "music|Nebraska / Bruce Springsteen (1982)": {
+  "title": "Nebraska",
+  "artist": "Bruce Springsteen",
+  "year": 1982,
+  "mbid": "324aee0c-36ec-35c1-9c93-b67a1d428037"
+ },
+ "music|Paranoid / Black Sabbath (1970)": {
+  "title": "Paranoid",
+  "artist": "Black Sabbath",
+  "year": 1970,
+  "mbid": "cc053745-c447-3566-8f27-bed5438c9133"
+ },
+ "music|Pink Moon / Nick Drake (1972)": {
+  "title": "Pink Moon",
+  "artist": "Nick Drake",
+  "year": 1972,
+  "mbid": "740ec10a-e887-38a6-a04d-fe2069c9e2a7"
+ },
+ "music|Punisher / Phoebe Bridgers (2020)": {
+  "title": "Punisher",
+  "artist": "Phoebe Bridgers",
+  "year": 2020,
+  "mbid": "cf75fd5a-ca84-4371-94d7-27410360f06b"
+ },
+ "music|Rumours / Fleetwood Mac (1977)": {
+  "title": "Rumours",
+  "artist": "Fleetwood Mac",
+  "year": 1977,
+  "mbid": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6"
+ },
+ "music|SOUR / Olivia Rodrigo (2021)": {
+  "title": "SOUR",
+  "artist": "Olivia Rodrigo",
+  "year": 2021,
+  "mbid": "2ae2e504-7116-4b4f-b632-9748bb18ccd2"
+ },
+ "music|Sea Change / Beck (2002)": {
+  "title": "Sea Change",
+  "artist": "Beck",
+  "year": 2002,
+  "mbid": "5f84e8b9-b8e5-3fbf-b514-0192a62d88b6"
+ },
+ "music|Songs of Leonard Cohen / Leonard Cohen (1967)": {
+  "title": "Songs of Leonard Cohen",
+  "artist": "Leonard Cohen",
+  "year": 1967,
+  "mbid": "34291a49-8df9-304e-bd39-16b11d829d5f"
+ },
+ "music|Sticky Fingers / The Rolling Stones (1971)": {
+  "title": "Sticky Fingers",
+  "artist": "The Rolling Stones",
+  "year": 1971,
+  "mbid": "4a4213d0-f224-3d51-bcca-476f61162681"
+ },
+ "music|Stranger in the Alps / Phoebe Bridgers (2017)": {
+  "title": "Stranger in the Alps",
+  "artist": "Phoebe Bridgers",
+  "year": 2017,
+  "mbid": "0dac7ff9-b4d1-423e-bf6b-7d194abb0e14"
+ },
+ "music|Sweet Baby James / James Taylor (1970)": {
+  "title": "Sweet Baby James",
+  "artist": "James Taylor",
+  "year": 1970,
+  "mbid": "a3a2756d-93b4-37c6-8b82-513070ef58d6"
+ },
+ "music|Tapestry / Carole King (1971)": {
+  "title": "Tapestry",
+  "artist": "Carole King",
+  "year": 1971,
+  "mbid": "6e4f39e6-3403-39d7-81c6-8e61a990d509"
+ },
+ "music|Ten / Pearl Jam (1991)": {
+  "title": "Ten",
+  "artist": "Pearl Jam",
+  "year": 1991,
+  "mbid": "cea5d18a-1924-3cda-bebc-38933834b25d"
+ },
+ "music|The Joshua Tree / U2 (1987)": {
+  "title": "The Joshua Tree",
+  "artist": "U2",
+  "year": 1987,
+  "mbid": "6f3e9fa6-be7a-3de8-a2b2-2072ece8a54d"
+ },
+ "music|The Rising / Bruce Springsteen (2002)": {
+  "title": "The Rising",
+  "artist": "Bruce Springsteen",
+  "year": 2002,
+  "mbid": "d19453c0-cd72-3468-b110-0f898c111e5e"
+ },
+ "music|Tracy Chapman / Tracy Chapman (1988)": {
+  "title": "Tracy Chapman",
+  "artist": "Tracy Chapman",
+  "year": 1988,
+  "mbid": "a738bdf1-f610-30aa-9ae7-9a4f90d6f2d7"
+ },
+ "music|Vulgar Display of Power / Pantera (1992)": {
+  "title": "Vulgar Display of Power",
+  "artist": "Pantera",
+  "year": 1992,
+  "mbid": "814e0b20-6884-31c5-9d99-d215f048cfd6"
+ },
+ "music|Who's Next / The Who (1971)": {
+  "title": "Who's Next",
+  "artist": "The Who",
+  "year": 1971,
+  "mbid": "9584e28b-66a7-3846-8d52-b3008a283539"
+ },
+ "music|Wildflowers / Tom Petty (1994)": {
+  "title": "Wildflowers",
+  "artist": "Tom Petty",
+  "year": 1994,
+  "mbid": "80a0451a-d135-3517-96e4-3629dc4f66b9"
+ },
+ "music|folklore / Taylor Swift (2020)": {
+  "title": "folklore",
+  "artist": "Taylor Swift",
+  "year": 2020,
+  "mbid": "f1d08326-c23b-4b43-be3b-20b33ab10bf6"
+ },
+ "tv|24 (2001-2010)": {
+  "title": "24",
+  "aired-from": 2001,
+  "aired-to": 2014,
+  "tmdb": 1973,
+  "imdb": "tt0285331"
+ },
+ "tv|Abbott Elementary (2021-)": {
+  "title": "Abbott Elementary",
+  "aired-from": 2021,
+  "aired-to": null,
+  "tmdb": 125935,
+  "imdb": "tt14218830"
+ },
+ "tv|Andor (2022-2025)": {
+  "title": "Andor",
+  "aired-from": 2022,
+  "aired-to": 2025,
+  "tmdb": 83867,
+  "imdb": "tt9253284"
+ },
+ "tv|Arrested Development (2003-2019)": {
+  "title": "Arrested Development",
+  "aired-from": 2003,
+  "aired-to": 2019,
+  "tmdb": 4589,
+  "imdb": "tt0367279"
+ },
+ "tv|Band of Brothers (2001-2001)": {
+  "title": "Band of Brothers",
+  "aired-from": 2001,
+  "aired-to": 2001,
+  "tmdb": 4613,
+  "imdb": "tt0185906"
+ },
+ "tv|Banshee (2013-2016)": {
+  "title": "Banshee",
+  "aired-from": 2013,
+  "aired-to": 2016,
+  "tmdb": 41727,
+  "imdb": "tt2017109"
+ },
+ "tv|Better Call Saul (2015-2022)": {
+  "title": "Better Call Saul",
+  "aired-from": 2015,
+  "aired-to": 2022,
+  "tmdb": 60059,
+  "imdb": "tt3032476"
+ },
+ "tv|Breaking Bad (2008-2013)": {
+  "title": "Breaking Bad",
+  "aired-from": 2008,
+  "aired-to": 2013,
+  "tmdb": 1396,
+  "imdb": "tt0903747"
+ },
+ "tv|Cheers (1982-1993)": {
+  "title": "Cheers",
+  "aired-from": 1982,
+  "aired-to": 1993,
+  "tmdb": 141,
+  "imdb": "tt0083399"
+ },
+ "tv|Chernobyl (2019-2019)": {
+  "title": "Chernobyl",
+  "aired-from": 2019,
+  "aired-to": 2019,
+  "tmdb": 87108,
+  "imdb": "tt7366338"
+ },
+ "tv|Deadwood (2004-2006)": {
+  "title": "Deadwood",
+  "aired-from": 2004,
+  "aired-to": 2006,
+  "tmdb": 1406,
+  "imdb": "tt0348914"
+ },
+ "tv|ER (1994-2009)": {
+  "title": "ER",
+  "aired-from": 1994,
+  "aired-to": 2009,
+  "tmdb": 4588,
+  "imdb": "tt0108757"
+ },
+ "tv|Fleabag (2016-2019)": {
+  "title": "Fleabag",
+  "aired-from": 2016,
+  "aired-to": 2019,
+  "tmdb": 67070,
+  "imdb": "tt5687612"
+ },
+ "tv|Frasier (1993-2004)": {
+  "title": "Frasier",
+  "aired-from": 1993,
+  "aired-to": 2004,
+  "tmdb": 3452,
+  "imdb": "tt0106004"
+ },
+ "tv|Friday Night Lights (2006-2011)": {
+  "title": "Friday Night Lights",
+  "aired-from": 2006,
+  "aired-to": 2011,
+  "tmdb": 4278,
+  "imdb": "tt0758745"
+ },
+ "tv|Friends (1994-2004)": {
+  "title": "Friends",
+  "aired-from": 1994,
+  "aired-to": 2004,
+  "tmdb": 1668,
+  "imdb": "tt0108778"
+ },
+ "tv|Game of Thrones (2011-2019)": {
+  "title": "Game of Thrones",
+  "aired-from": 2011,
+  "aired-to": 2019,
+  "tmdb": 1399,
+  "imdb": "tt0944947"
+ },
+ "tv|Gilmore Girls (2000-2007)": {
+  "title": "Gilmore Girls",
+  "aired-from": 2000,
+  "aired-to": 2007,
+  "tmdb": 4586,
+  "imdb": "tt0238784"
+ },
+ "tv|Hill Street Blues (1981-1987)": {
+  "title": "Hill Street Blues",
+  "aired-from": 1981,
+  "aired-to": 1987,
+  "tmdb": 3828,
+  "imdb": "tt0081873"
+ },
+ "tv|Justified (2010-2015)": {
+  "title": "Justified",
+  "aired-from": 2010,
+  "aired-to": 2015,
+  "tmdb": 1436,
+  "imdb": "tt1489428"
+ },
+ "tv|Knight Rider (1982-1986)": {
+  "title": "Knight Rider",
+  "aired-from": 1982,
+  "aired-to": 1986,
+  "tmdb": 2384,
+  "imdb": "tt0083437"
+ },
+ "tv|Mad Men (2007-2015)": {
+  "title": "Mad Men",
+  "aired-from": 2007,
+  "aired-to": 2015,
+  "tmdb": 1104,
+  "imdb": "tt0804503"
+ },
+ "tv|Miami Vice (1984-1990)": {
+  "title": "Miami Vice",
+  "aired-from": 1984,
+  "aired-to": 1990,
+  "tmdb": 1908,
+  "imdb": "tt0086759"
+ },
+ "tv|My So-Called Life (1994-1995)": {
+  "title": "My So-Called Life",
+  "aired-from": 1994,
+  "aired-to": 1995,
+  "tmdb": 1101,
+  "imdb": "tt0108872"
+ },
+ "tv|NYPD Blue (1993-2005)": {
+  "title": "NYPD Blue",
+  "aired-from": 1993,
+  "aired-to": 2005,
+  "tmdb": 194,
+  "imdb": "tt0106079"
+ },
+ "tv|Normal People (2020-2020)": {
+  "title": "Normal People",
+  "aired-from": 2020,
+  "aired-to": 2020,
+  "tmdb": 89905,
+  "imdb": "tt9059760"
+ },
+ "tv|Northern Exposure (1990-1995)": {
+  "title": "Northern Exposure",
+  "aired-from": 1990,
+  "aired-to": 1995,
+  "tmdb": 4396,
+  "imdb": "tt0098878"
+ },
+ "tv|Oz (1997-2003)": {
+  "title": "Oz",
+  "aired-from": 1997,
+  "aired-to": 2003,
+  "tmdb": 3322,
+  "imdb": "tt0118421"
+ },
+ "tv|Parks and Recreation (2009-2015)": {
+  "title": "Parks and Recreation",
+  "aired-from": 2009,
+  "aired-to": 2015,
+  "tmdb": 8592,
+  "imdb": "tt1266020"
+ },
+ "tv|Reacher (2022-)": {
+  "title": "Reacher",
+  "aired-from": 2022,
+  "aired-to": null,
+  "tmdb": 108978,
+  "imdb": "tt9288030"
+ },
+ "tv|Schitt's Creek (2015-2020)": {
+  "title": "Schitt's Creek",
+  "aired-from": 2015,
+  "aired-to": 2020,
+  "tmdb": 61662,
+  "imdb": "tt3526078"
+ },
+ "tv|Shōgun (2024-)": {
+  "title": "Shōgun",
+  "aired-from": 2024,
+  "aired-to": null,
+  "tmdb": 126308,
+  "imdb": "tt2788316"
+ },
+ "tv|Six Feet Under (2001-2005)": {
+  "title": "Six Feet Under",
+  "aired-from": 2001,
+  "aired-to": 2005,
+  "tmdb": 1274,
+  "imdb": "tt0248654"
+ },
+ "tv|Slow Horses (2022-)": {
+  "title": "Slow Horses",
+  "aired-from": 2022,
+  "aired-to": null,
+  "tmdb": 95480,
+  "imdb": "tt5875444"
+ },
+ "tv|Succession (2018-2023)": {
+  "title": "Succession",
+  "aired-from": 2018,
+  "aired-to": 2023,
+  "tmdb": 76331,
+  "imdb": "tt7660850"
+ },
+ "tv|Ted Lasso (2020-2023)": {
+  "title": "Ted Lasso",
+  "aired-from": 2020,
+  "aired-to": null,
+  "tmdb": 97546,
+  "imdb": "tt10986410"
+ },
+ "tv|The A-Team (1983-1987)": {
+  "title": "The A-Team",
+  "aired-from": 1983,
+  "aired-to": 1987,
+  "tmdb": 1516,
+  "imdb": "tt0084967"
+ },
+ "tv|The Bear (2022-)": {
+  "title": "The Bear",
+  "aired-from": 2022,
+  "aired-to": 2026,
+  "tmdb": 136315,
+  "imdb": "tt14452776"
+ },
+ "tv|The Boys (2019-)": {
+  "title": "The Boys",
+  "aired-from": 2019,
+  "aired-to": 2026,
+  "tmdb": 76479,
+  "imdb": "tt1190634"
+ },
+ "tv|The Golden Girls (1985-1992)": {
+  "title": "The Golden Girls",
+  "aired-from": 1985,
+  "aired-to": 1992,
+  "tmdb": 1678,
+  "imdb": "tt0088526"
+ },
+ "tv|The Leftovers (2014-2017)": {
+  "title": "The Leftovers",
+  "aired-from": 2014,
+  "aired-to": 2017,
+  "tmdb": 54344,
+  "imdb": "tt2699128"
+ },
+ "tv|The Office (2005-2013)": {
+  "title": "The Office",
+  "aired-from": 2005,
+  "aired-to": 2013,
+  "tmdb": 2316,
+  "imdb": "tt0386676"
+ },
+ "tv|The Shield (2002-2008)": {
+  "title": "The Shield",
+  "aired-from": 2002,
+  "aired-to": 2008,
+  "tmdb": 1414,
+  "imdb": "tt0286486"
+ },
+ "tv|The Sopranos (1999-2007)": {
+  "title": "The Sopranos",
+  "aired-from": 1999,
+  "aired-to": 2007,
+  "tmdb": 1398,
+  "imdb": "tt0141842"
+ },
+ "tv|The Wire (2002-2008)": {
+  "title": "The Wire",
+  "aired-from": 2002,
+  "aired-to": 2008,
+  "tmdb": 1438,
+  "imdb": "tt0306414"
+ },
+ "tv|The X-Files (1993-2018)": {
+  "title": "The X-Files",
+  "aired-from": 1993,
+  "aired-to": 2018,
+  "tmdb": 4087,
+  "imdb": "tt0106179"
+ },
+ "tv|This Is Us (2016-2022)": {
+  "title": "This Is Us",
+  "aired-from": 2016,
+  "aired-to": 2022,
+  "tmdb": 67136,
+  "imdb": "tt5555260"
+ },
+ "tv|True Detective (2014-)": {
+  "title": "True Detective",
+  "aired-from": 2014,
+  "aired-to": null,
+  "tmdb": 46648,
+  "imdb": "tt2356777"
+ },
+ "tv|thirtysomething (1987-1991)": {
+  "title": "thirtysomething",
+  "aired-from": 1987,
+  "aired-to": 1991,
+  "tmdb": 1448,
+  "imdb": "tt0092492"
+ }
+}

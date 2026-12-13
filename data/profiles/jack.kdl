@@ -1,0 +1,708 @@
+// media-goat profile. Inside a cell, entry order is rank: the first entry is the GOAT.
+profile jack name=Jack
+matrix movie {
+	decades 1960 1970 1980 1990 2000 2010 2020
+	criteria action "most intense" "best car chase" sci-fi war drama
+	cell decade=1960 criterion=action {
+		entry title="The Good, the Bad and the Ugly" year=1966 tmdb=429 imdb=tt0060196 added="2025-04-28T05:43:00Z"
+		entry title="The Great Escape" year=1963 tmdb=5925 imdb=tt0057115 added="2025-04-17T02:23:00Z"
+		history {
+			event at="2025-04-17T02:23:00Z" action=add rank=1 title="The Great Escape" year=1963 tmdb=5925 imdb=tt0057115
+			event at="2025-04-28T05:43:00Z" action=add rank=1 title="The Good, the Bad and the Ugly" year=1966 tmdb=429 imdb=tt0060196
+		}
+	}
+	cell decade=1960 criterion="best car chase" {
+		entry title=Bullitt year=1968 tmdb=916 imdb=tt0062765 added="2025-04-01T07:12:00Z"
+		history {
+			event at="2025-04-01T07:12:00Z" action=add rank=1 title=Bullitt year=1968 tmdb=916 imdb=tt0062765
+		}
+	}
+	cell decade=1960 criterion=sci-fi {
+		entry title="2001: A Space Odyssey" year=1968 tmdb=62 imdb=tt0062622 added="2025-05-25T04:51:00Z"
+		entry title="Planet of the Apes" year=1968 tmdb=871 imdb=tt0063442 added="2025-04-22T10:35:00Z"
+		history {
+			event at="2025-04-22T10:35:00Z" action=add rank=1 title="Planet of the Apes" year=1968 tmdb=871 imdb=tt0063442
+			event at="2025-05-25T04:51:00Z" action=add rank=1 title="2001: A Space Odyssey" year=1968 tmdb=62 imdb=tt0062622
+		}
+	}
+	cell decade=1960 criterion=war {
+		entry title="The Great Escape" year=1963 tmdb=5925 imdb=tt0057115 added="2025-05-03T15:31:00Z"
+		entry title="The Dirty Dozen" year=1967 tmdb=1654 imdb=tt0061578 added="2025-03-21T00:12:00Z"
+		history {
+			event at="2025-03-21T00:12:00Z" action=add rank=1 title="The Dirty Dozen" year=1967 tmdb=1654 imdb=tt0061578
+			event at="2025-05-03T15:31:00Z" action=add rank=1 title="The Great Escape" year=1963 tmdb=5925 imdb=tt0057115
+		}
+	}
+	cell decade=1970 criterion=action {
+		entry title="Enter the Dragon" year=1973 tmdb=9461 imdb=tt0070034 added="2025-07-13T22:12:00Z"
+		entry title="Dirty Harry" year=1971 tmdb=984 imdb=tt0066999 added="2025-06-22T21:21:00Z"
+		history {
+			event at="2025-06-22T21:21:00Z" action=add rank=1 title="Dirty Harry" year=1971 tmdb=984 imdb=tt0066999
+			event at="2025-07-13T22:12:00Z" action=add rank=1 title="Enter the Dragon" year=1973 tmdb=9461 imdb=tt0070034
+		}
+	}
+	cell decade=1970 criterion="most intense" {
+		entry title=Jaws year=1975 tmdb=578 imdb=tt0073195 added="2025-07-11T08:01:00Z"
+		entry title=Alien year=1979 tmdb=348 imdb=tt0078748 added="2025-05-07T17:05:00Z"
+		entry title="Apocalypse Now" year=1979 tmdb=28 imdb=tt0078788 added="2025-06-19T04:41:00Z"
+		history {
+			event at="2025-05-07T17:05:00Z" action=add rank=1 title=Alien year=1979 tmdb=348 imdb=tt0078748
+			event at="2025-06-19T04:41:00Z" action=add rank=2 title="Apocalypse Now" year=1979 tmdb=28 imdb=tt0078788
+			event at="2025-07-11T08:01:00Z" action=add rank=2 title=Jaws year=1975 tmdb=578 imdb=tt0073195
+			event at="2025-07-23T20:19:00Z" action=move from=2 rank=1 title=Jaws year=1975 tmdb=578 imdb=tt0073195
+		}
+	}
+	cell decade=1970 criterion="best car chase" {
+		entry title="The French Connection" year=1971 tmdb=1051 imdb=tt0067116 added="2025-08-24T05:02:00Z"
+		entry title="Vanishing Point" year=1971 tmdb=11951 imdb=tt0067927 added="2025-04-03T16:26:00Z"
+		entry title="Smokey and the Bandit" year=1977 tmdb=11006 imdb=tt0076729 added="2025-06-16T12:05:00Z"
+		history {
+			event at="2025-04-03T16:26:00Z" action=add rank=1 title="Vanishing Point" year=1971 tmdb=11951 imdb=tt0067927
+			event at="2025-06-16T12:05:00Z" action=add rank=2 title="Smokey and the Bandit" year=1977 tmdb=11006 imdb=tt0076729
+			event at="2025-08-24T05:02:00Z" action=add rank=1 title="The French Connection" year=1971 tmdb=1051 imdb=tt0067116
+		}
+	}
+	cell decade=1970 criterion=sci-fi {
+		entry title=Alien year=1979 tmdb=348 imdb=tt0078748 added="2025-05-13T15:11:00Z"
+		entry title="Star Wars" year=1977 tmdb=11 imdb=tt0076759 added="2025-03-11T09:53:00Z"
+		history {
+			event at="2025-03-11T09:53:00Z" action=add rank=1 title="Star Wars" year=1977 tmdb=11 imdb=tt0076759
+			event at="2025-05-13T15:11:00Z" action=add rank=1 title=Alien year=1979 tmdb=348 imdb=tt0078748
+		}
+	}
+	cell decade=1970 criterion=war {
+		entry title="Apocalypse Now" year=1979 tmdb=28 imdb=tt0078788 added="2025-08-16T17:46:00Z"
+		entry title="The Deer Hunter" year=1978 tmdb=11778 imdb=tt0077416 added="2025-08-13T03:21:00Z"
+		history {
+			event at="2025-08-13T03:21:00Z" action=add rank=1 title="The Deer Hunter" year=1978 tmdb=11778 imdb=tt0077416
+			event at="2025-08-16T17:46:00Z" action=add rank=1 title="Apocalypse Now" year=1979 tmdb=28 imdb=tt0078788
+		}
+	}
+	cell decade=1970 criterion=drama {
+		entry title="The Godfather" year=1972 tmdb=238 imdb=tt0068646 added="2025-05-01T16:36:00Z"
+		entry title="Taxi Driver" year=1976 tmdb=103 imdb=tt0075314 added="2025-04-02T19:47:00Z"
+		history {
+			event at="2025-04-02T19:47:00Z" action=add rank=1 title="Taxi Driver" year=1976 tmdb=103 imdb=tt0075314
+			event at="2025-05-01T16:36:00Z" action=add rank=1 title="The Godfather" year=1972 tmdb=238 imdb=tt0068646
+		}
+	}
+	cell decade=1980 criterion=action {
+		entry title="Die Hard" year=1988 tmdb=562 imdb=tt0095016 added="2025-08-04T03:11:00Z"
+		entry title="Raiders of the Lost Ark" year=1981 tmdb=85 imdb=tt0082971 added="2025-02-18T11:29:00Z"
+		entry title=Predator year=1987 tmdb=106 imdb=tt0093773 added="2025-05-02T11:51:00Z"
+		entry title=Aliens year=1986 tmdb=679 imdb=tt0090605 added="2025-06-07T16:28:00Z"
+		entry title="Lethal Weapon" year=1987 tmdb=941 imdb=tt0093409 added="2025-07-20T08:15:00Z"
+		history {
+			event at="2025-02-18T11:29:00Z" action=add rank=1 title="Raiders of the Lost Ark" year=1981 tmdb=85 imdb=tt0082971
+			event at="2025-05-02T11:51:00Z" action=add rank=2 title=Predator year=1987 tmdb=106 imdb=tt0093773
+			event at="2025-06-07T16:28:00Z" action=add rank=3 title=Aliens year=1986 tmdb=679 imdb=tt0090605
+			event at="2025-07-20T08:15:00Z" action=add rank=4 title="Lethal Weapon" year=1987 tmdb=941 imdb=tt0093409
+			event at="2025-08-04T03:11:00Z" action=add rank=1 title="Die Hard" year=1988 tmdb=562 imdb=tt0095016
+		}
+	}
+	cell decade=1980 criterion="most intense" {
+		entry title=Aliens year=1986 tmdb=679 imdb=tt0090605 added="2025-08-30T10:21:00Z"
+		entry title="The Thing" year=1982 tmdb=1091 imdb=tt0084787 added="2025-07-09T14:51:00Z"
+		entry title=Platoon year=1986 tmdb=792 imdb=tt0091763 added="2025-08-14T06:12:00Z"
+		history {
+			event at="2025-07-09T14:51:00Z" action=add rank=1 title="The Thing" year=1982 tmdb=1091 imdb=tt0084787
+			event at="2025-08-14T06:12:00Z" action=add rank=2 title=Platoon year=1986 tmdb=792 imdb=tt0091763
+			event at="2025-08-30T10:21:00Z" action=add rank=1 title=Aliens year=1986 tmdb=679 imdb=tt0090605
+		}
+	}
+	cell decade=1980 criterion="best car chase" {
+		entry title="Mad Max 2" year=1981 tmdb=8810 imdb=tt0082694 added="2025-07-01T01:04:00Z"
+		entry title="To Live and Die in L.A." year=1985 tmdb=9846 imdb=tt0090180 added="2025-02-15T13:17:00Z"
+		entry title="The Blues Brothers" year=1980 tmdb=525 imdb=tt0080455 added="2025-05-19T20:47:00Z"
+		history {
+			event at="2025-02-15T13:17:00Z" action=add rank=1 title="To Live and Die in L.A." year=1985 tmdb=9846 imdb=tt0090180
+			event at="2025-05-19T20:47:00Z" action=add rank=2 title="The Blues Brothers" year=1980 tmdb=525 imdb=tt0080455
+			event at="2025-07-01T01:04:00Z" action=add rank=2 title="Mad Max 2" year=1981 tmdb=8810 imdb=tt0082694
+			event at="2025-08-10T11:16:00Z" action=move from=2 rank=1 title="Mad Max 2" year=1981 tmdb=8810 imdb=tt0082694
+		}
+	}
+	cell decade=1980 criterion=sci-fi {
+		entry title="The Terminator" year=1984 tmdb=218 imdb=tt0088247 added="2025-05-05T00:47:00Z"
+		entry title="Blade Runner" year=1982 tmdb=78 imdb=tt0083658 added="2025-02-15T19:22:00Z"
+		entry title="The Empire Strikes Back" year=1980 tmdb=1891 imdb=tt0080684 added="2025-04-06T18:17:00Z"
+		history {
+			event at="2025-02-15T19:22:00Z" action=add rank=1 title="Blade Runner" year=1982 tmdb=78 imdb=tt0083658
+			event at="2025-04-06T18:17:00Z" action=add rank=2 title="The Empire Strikes Back" year=1980 tmdb=1891 imdb=tt0080684
+			event at="2025-05-05T00:47:00Z" action=add rank=1 title="The Terminator" year=1984 tmdb=218 imdb=tt0088247
+		}
+	}
+	cell decade=1980 criterion=war {
+		entry title="Full Metal Jacket" year=1987 tmdb=600 imdb=tt0093058 added="2025-06-27T16:55:00Z"
+		entry title=Platoon year=1986 tmdb=792 imdb=tt0091763 added="2025-04-29T04:57:00Z"
+		entry title="Das Boot" year=1981 tmdb=387 imdb=tt0082096 added="2025-05-15T10:47:00Z"
+		history {
+			event at="2025-04-29T04:57:00Z" action=add rank=1 title=Platoon year=1986 tmdb=792 imdb=tt0091763
+			event at="2025-05-15T10:47:00Z" action=add rank=2 title="Das Boot" year=1981 tmdb=387 imdb=tt0082096
+			event at="2025-06-27T16:55:00Z" action=add rank=2 title="Full Metal Jacket" year=1987 tmdb=600 imdb=tt0093058
+			event at="2025-07-10T13:06:00Z" action=move from=2 rank=1 title="Full Metal Jacket" year=1987 tmdb=600 imdb=tt0093058
+		}
+	}
+	cell decade=1980 criterion=drama {
+		entry title="Raging Bull" year=1980 tmdb=1578 imdb=tt0081398 added="2025-03-01T20:56:00Z"
+		entry title=Scarface year=1983 tmdb=111 imdb=tt0086250 added="2025-02-28T02:15:00Z"
+		history {
+			event at="2025-02-28T02:15:00Z" action=add rank=1 title=Scarface year=1983 tmdb=111 imdb=tt0086250
+			event at="2025-03-01T20:56:00Z" action=add rank=1 title="Raging Bull" year=1980 tmdb=1578 imdb=tt0081398
+		}
+	}
+	cell decade=1990 criterion=action {
+		entry title=Heat year=1995 tmdb=949 imdb=tt0113277 added="2025-08-21T14:24:00Z"
+		entry title="Terminator 2: Judgment Day" year=1991 tmdb=280 imdb=tt0103064 added="2025-05-20T04:57:00Z"
+		entry title="The Matrix" year=1999 tmdb=603 imdb=tt0133093 added="2025-06-14T20:34:00Z"
+		entry title=Speed year=1994 tmdb=1637 imdb=tt0111257 added="2025-07-26T10:47:00Z"
+		history {
+			event at="2025-05-20T04:57:00Z" action=add rank=1 title="Terminator 2: Judgment Day" year=1991 tmdb=280 imdb=tt0103064
+			event at="2025-06-14T20:34:00Z" action=add rank=2 title="The Matrix" year=1999 tmdb=603 imdb=tt0133093
+			event at="2025-07-26T10:47:00Z" action=add rank=3 title=Speed year=1994 tmdb=1637 imdb=tt0111257
+			event at="2025-08-21T14:24:00Z" action=add rank=2 title=Heat year=1995 tmdb=949 imdb=tt0113277
+			event at="2025-08-30T22:24:00Z" action=move from=2 rank=1 title=Heat year=1995 tmdb=949 imdb=tt0113277
+		}
+	}
+	cell decade=1990 criterion="most intense" {
+		entry title=Se7en year=1995 tmdb=807 imdb=tt0114369 added="2025-06-30T09:04:00Z"
+		entry title="The Silence of the Lambs" year=1991 tmdb=274 imdb=tt0102926 added="2025-03-15T20:16:00Z"
+		entry title="Saving Private Ryan" year=1998 tmdb=857 imdb=tt0120815 added="2025-06-03T20:35:00Z"
+		history {
+			event at="2025-03-15T20:16:00Z" action=add rank=1 title="The Silence of the Lambs" year=1991 tmdb=274 imdb=tt0102926
+			event at="2025-06-03T20:35:00Z" action=add rank=2 title="Saving Private Ryan" year=1998 tmdb=857 imdb=tt0120815
+			event at="2025-06-30T09:04:00Z" action=add rank=2 title=Se7en year=1995 tmdb=807 imdb=tt0114369
+			event at="2025-07-13T04:27:00Z" action=move from=2 rank=1 title=Se7en year=1995 tmdb=807 imdb=tt0114369
+		}
+	}
+	cell decade=1990 criterion="best car chase" {
+		entry title=Ronin year=1998 tmdb=8195 imdb=tt0122690 added="2025-04-14T18:46:00Z"
+		entry title="The Rock" year=1996 tmdb=9802 imdb=tt0117500 added="2025-02-13T12:12:00Z"
+		history {
+			event at="2025-02-13T12:12:00Z" action=add rank=1 title="The Rock" year=1996 tmdb=9802 imdb=tt0117500
+			event at="2025-04-14T18:46:00Z" action=add rank=1 title=Ronin year=1998 tmdb=8195 imdb=tt0122690
+		}
+	}
+	cell decade=1990 criterion=sci-fi {
+		entry title="The Matrix" year=1999 tmdb=603 imdb=tt0133093 added="2025-04-20T01:54:00Z"
+		entry title="Terminator 2: Judgment Day" year=1991 tmdb=280 imdb=tt0103064 added="2025-02-05T06:03:00Z"
+		history {
+			event at="2025-02-05T06:03:00Z" action=add rank=1 title="Terminator 2: Judgment Day" year=1991 tmdb=280 imdb=tt0103064
+			event at="2025-04-20T01:54:00Z" action=add rank=1 title="The Matrix" year=1999 tmdb=603 imdb=tt0133093
+		}
+	}
+	cell decade=1990 criterion=war {
+		entry title="Saving Private Ryan" year=1998 tmdb=857 imdb=tt0120815 added="2025-07-25T16:14:00Z"
+		entry title="The Thin Red Line" year=1998 tmdb=8741 imdb=tt0120863 added="2025-03-25T03:46:00Z"
+		history {
+			event at="2025-03-25T03:46:00Z" action=add rank=1 title="The Thin Red Line" year=1998 tmdb=8741 imdb=tt0120863
+			event at="2025-07-25T16:14:00Z" action=add rank=1 title="Saving Private Ryan" year=1998 tmdb=857 imdb=tt0120815
+		}
+	}
+	cell decade=1990 criterion=drama {
+		entry title=Heat year=1995 tmdb=949 imdb=tt0113277 added="2025-08-07T07:45:00Z"
+		entry title="The Shawshank Redemption" year=1994 tmdb=278 imdb=tt0111161 added="2025-05-10T09:22:00Z"
+		entry title=GoodFellas year=1990 tmdb=769 imdb=tt0099685 added="2025-06-13T10:47:00Z"
+		history {
+			event at="2025-05-10T09:22:00Z" action=add rank=1 title="The Shawshank Redemption" year=1994 tmdb=278 imdb=tt0111161
+			event at="2025-06-13T10:47:00Z" action=add rank=2 title=GoodFellas year=1990 tmdb=769 imdb=tt0099685
+			event at="2025-08-07T07:45:00Z" action=add rank=1 title=Heat year=1995 tmdb=949 imdb=tt0113277
+		}
+	}
+	cell decade=2000 criterion=action {
+		entry title="The Dark Knight" year=2008 tmdb=155 imdb=tt0468569 added="2025-07-06T18:00:00Z"
+		entry title=Gladiator year=2000 tmdb=98 imdb=tt0172495 added="2025-03-03T11:58:00Z"
+		entry title="The Bourne Ultimatum" year=2007 tmdb=2503 imdb=tt0440963 added="2025-06-12T10:56:00Z"
+		entry title="Kill Bill: Vol. 1" year=2003 tmdb=24 imdb=tt0266697 added="2025-06-21T02:08:00Z"
+		history {
+			event at="2025-03-03T11:58:00Z" action=add rank=1 title=Gladiator year=2000 tmdb=98 imdb=tt0172495
+			event at="2025-06-12T10:56:00Z" action=add rank=2 title="The Bourne Ultimatum" year=2007 tmdb=2503 imdb=tt0440963
+			event at="2025-06-21T02:08:00Z" action=add rank=3 title="Kill Bill: Vol. 1" year=2003 tmdb=24 imdb=tt0266697
+			event at="2025-07-06T18:00:00Z" action=add rank=1 title="The Dark Knight" year=2008 tmdb=155 imdb=tt0468569
+		}
+	}
+	cell decade=2000 criterion="most intense" {
+		entry title="No Country for Old Men" year=2007 tmdb=6977 imdb=tt0477348 added="2025-08-26T16:30:00Z"
+		entry title="The Hurt Locker" year=2008 tmdb=12162 imdb=tt0887912 added="2025-02-07T23:22:00Z"
+		entry title="Children of Men" year=2006 tmdb=9693 imdb=tt0206634 added="2025-08-19T03:24:00Z"
+		history {
+			event at="2025-02-07T23:22:00Z" action=add rank=1 title="The Hurt Locker" year=2008 tmdb=12162 imdb=tt0887912
+			event at="2025-08-19T03:24:00Z" action=add rank=2 title="Children of Men" year=2006 tmdb=9693 imdb=tt0206634
+			event at="2025-08-26T16:30:00Z" action=add rank=1 title="No Country for Old Men" year=2007 tmdb=6977 imdb=tt0477348
+		}
+	}
+	cell decade=2000 criterion="best car chase" {
+		entry title="The Bourne Identity" year=2002 tmdb=2501 imdb=tt0258463 added="2025-06-05T07:10:00Z"
+		entry title="Death Proof" year=2007 tmdb=1991 imdb=tt1028528 added="2025-02-27T09:10:00Z"
+		history {
+			event at="2025-02-27T09:10:00Z" action=add rank=1 title="Death Proof" year=2007 tmdb=1991 imdb=tt1028528
+			event at="2025-06-05T07:10:00Z" action=add rank=1 title="The Bourne Identity" year=2002 tmdb=2501 imdb=tt0258463
+		}
+	}
+	cell decade=2000 criterion=sci-fi {
+		entry title="Children of Men" year=2006 tmdb=9693 imdb=tt0206634 added="2025-05-23T01:53:00Z"
+		entry title="District 9" year=2009 tmdb=17654 imdb=tt1136608 added="2025-04-01T00:49:00Z"
+		history {
+			event at="2025-04-01T00:49:00Z" action=add rank=1 title="District 9" year=2009 tmdb=17654 imdb=tt1136608
+			event at="2025-05-23T01:53:00Z" action=add rank=1 title="Children of Men" year=2006 tmdb=9693 imdb=tt0206634
+		}
+	}
+	cell decade=2000 criterion=war {
+		entry title="Black Hawk Down" year=2001 tmdb=855 imdb=tt0265086 added="2025-03-07T00:04:00Z"
+		entry title="The Hurt Locker" year=2008 tmdb=12162 imdb=tt0887912 added="2025-02-06T00:34:00Z"
+		history {
+			event at="2025-02-06T00:34:00Z" action=add rank=1 title="The Hurt Locker" year=2008 tmdb=12162 imdb=tt0887912
+			event at="2025-03-07T00:04:00Z" action=add rank=1 title="Black Hawk Down" year=2001 tmdb=855 imdb=tt0265086
+		}
+	}
+	cell decade=2000 criterion=drama {
+		entry title="There Will Be Blood" year=2007 tmdb=7345 imdb=tt0469494 added="2025-06-23T22:57:00Z"
+		entry title="The Departed" year=2006 tmdb=1422 imdb=tt0407887 added="2025-02-21T03:04:00Z"
+		history {
+			event at="2025-02-21T03:04:00Z" action=add rank=1 title="The Departed" year=2006 tmdb=1422 imdb=tt0407887
+			event at="2025-06-23T22:57:00Z" action=add rank=1 title="There Will Be Blood" year=2007 tmdb=7345 imdb=tt0469494
+		}
+	}
+	cell decade=2010 criterion=action {
+		entry title="Mad Max: Fury Road" year=2015 tmdb=76341 imdb=tt1392190 added="2025-06-09T00:52:00Z"
+		entry title="John Wick" year=2014 tmdb=245891 imdb=tt2911666 added="2025-02-11T04:14:00Z"
+		entry title="Mission: Impossible - Fallout" year=2018 tmdb=353081 imdb=tt4912910 added="2025-04-26T08:09:00Z"
+		entry title="The Raid" year=2012 tmdb=94329 imdb=tt1899353 added="2025-05-31T14:53:00Z"
+		history {
+			event at="2025-02-11T04:14:00Z" action=add rank=1 title="John Wick" year=2014 tmdb=245891 imdb=tt2911666
+			event at="2025-04-26T08:09:00Z" action=add rank=2 title="Mission: Impossible - Fallout" year=2018 tmdb=353081 imdb=tt4912910
+			event at="2025-05-31T14:53:00Z" action=add rank=3 title="The Raid" year=2012 tmdb=94329 imdb=tt1899353
+			event at="2025-06-09T00:52:00Z" action=add rank=2 title="Mad Max: Fury Road" year=2015 tmdb=76341 imdb=tt1392190
+			event at="2025-07-21T12:31:00Z" action=move from=2 rank=1 title="Mad Max: Fury Road" year=2015 tmdb=76341 imdb=tt1392190
+		}
+	}
+	cell decade=2010 criterion="most intense" {
+		entry title=Sicario year=2015 tmdb=273481 imdb=tt3397884 added="2025-07-26T18:26:00Z"
+		entry title=Whiplash year=2014 tmdb=244786 imdb=tt2582802 added="2025-04-11T04:07:00Z"
+		entry title="Uncut Gems" year=2019 tmdb=473033 imdb=tt5727208 added="2025-07-16T05:09:00Z"
+		history {
+			event at="2025-04-11T04:07:00Z" action=add rank=1 title=Whiplash year=2014 tmdb=244786 imdb=tt2582802
+			event at="2025-07-16T05:09:00Z" action=add rank=2 title="Uncut Gems" year=2019 tmdb=473033 imdb=tt5727208
+			event at="2025-07-26T18:26:00Z" action=add rank=1 title=Sicario year=2015 tmdb=273481 imdb=tt3397884
+		}
+	}
+	cell decade=2010 criterion="best car chase" {
+		entry title="Mad Max: Fury Road" year=2015 tmdb=76341 imdb=tt1392190 added="2025-05-07T23:46:00Z"
+		entry title="Baby Driver" year=2017 tmdb=339403 imdb=tt3890160 added="2025-03-06T09:51:00Z"
+		entry title=Drive year=2011 tmdb=64690 imdb=tt0780504 added="2025-04-09T05:31:00Z"
+		history {
+			event at="2025-03-06T09:51:00Z" action=add rank=1 title="Baby Driver" year=2017 tmdb=339403 imdb=tt3890160
+			event at="2025-04-09T05:31:00Z" action=add rank=2 title=Drive year=2011 tmdb=64690 imdb=tt0780504
+			event at="2025-05-07T23:46:00Z" action=add rank=1 title="Mad Max: Fury Road" year=2015 tmdb=76341 imdb=tt1392190
+		}
+	}
+	cell decade=2010 criterion=sci-fi {
+		entry title=Inception year=2010 tmdb=27205 imdb=tt1375666 added="2025-07-30T12:47:00Z"
+		entry title=Interstellar year=2014 tmdb=157336 imdb=tt0816692 added="2025-06-02T23:17:00Z"
+		entry title="Edge of Tomorrow" year=2014 tmdb=137113 imdb=tt1631867 added="2025-06-12T01:05:00Z"
+		history {
+			event at="2025-06-02T23:17:00Z" action=add rank=1 title=Interstellar year=2014 tmdb=157336 imdb=tt0816692
+			event at="2025-06-12T01:05:00Z" action=add rank=2 title="Edge of Tomorrow" year=2014 tmdb=137113 imdb=tt1631867
+			event at="2025-07-30T12:47:00Z" action=add rank=1 title=Inception year=2010 tmdb=27205 imdb=tt1375666
+		}
+	}
+	cell decade=2010 criterion=war {
+		entry title=Dunkirk year=2017 tmdb=374720 imdb=tt5013056 added="2025-03-22T22:00:00Z"
+		entry title="1917" year=2019 tmdb=530915 imdb=tt8579674 added="2025-03-09T16:59:00Z"
+		history {
+			event at="2025-03-09T16:59:00Z" action=add rank=1 title="1917" year=2019 tmdb=530915 imdb=tt8579674
+			event at="2025-03-22T22:00:00Z" action=add rank=1 title=Dunkirk year=2017 tmdb=374720 imdb=tt5013056
+		}
+	}
+	cell decade=2010 criterion=drama {
+		entry title="Ford v Ferrari" year=2019 tmdb=359724 imdb=tt1950186 added="2025-07-30T19:53:00Z"
+		entry title=Whiplash year=2014 tmdb=244786 imdb=tt2582802 added="2025-07-29T22:49:00Z"
+		history {
+			event at="2025-07-29T22:49:00Z" action=add rank=1 title=Whiplash year=2014 tmdb=244786 imdb=tt2582802
+			event at="2025-07-30T19:53:00Z" action=add rank=1 title="Ford v Ferrari" year=2019 tmdb=359724 imdb=tt1950186
+		}
+	}
+	cell decade=2020 criterion=action {
+		entry title="Top Gun: Maverick" year=2022 tmdb=361743 imdb=tt1745960 added="2025-09-06T02:28:00Z"
+		entry title="John Wick: Chapter 4" year=2023 tmdb=603692 imdb=tt10366206 added="2025-09-05T12:47:00Z"
+		history {
+			event at="2025-09-05T12:47:00Z" action=add rank=1 title="John Wick: Chapter 4" year=2023 tmdb=603692 imdb=tt10366206
+			event at="2025-09-06T02:28:00Z" action=add rank=1 title="Top Gun: Maverick" year=2022 tmdb=361743 imdb=tt1745960
+		}
+	}
+	cell decade=2020 criterion="most intense" {
+		entry title="Civil War" year=2024 tmdb=929590 imdb=tt17279496 added="2025-04-24T13:20:00Z"
+		entry title=Oppenheimer year=2023 tmdb=872585 imdb=tt15398776 added="2025-03-12T21:54:00Z"
+		history {
+			event at="2025-03-12T21:54:00Z" action=add rank=1 title=Oppenheimer year=2023 tmdb=872585 imdb=tt15398776
+			event at="2025-04-24T13:20:00Z" action=add rank=1 title="Civil War" year=2024 tmdb=929590 imdb=tt17279496
+		}
+	}
+	cell decade=2020 criterion=sci-fi {
+		entry title="Dune: Part Two" year=2024 tmdb=693134 imdb=tt15239678 added="2025-04-22T18:56:00Z"
+		entry title=Dune year=2021 tmdb=438631 imdb=tt1160419 added="2025-04-05T14:08:00Z"
+		history {
+			event at="2025-04-05T14:08:00Z" action=add rank=1 title=Dune year=2021 tmdb=438631 imdb=tt1160419
+			event at="2025-04-22T18:56:00Z" action=add rank=1 title="Dune: Part Two" year=2024 tmdb=693134 imdb=tt15239678
+		}
+	}
+	cell decade=2020 criterion=war {
+		entry title="All Quiet on the Western Front" year=2022 tmdb=49046 imdb=tt1016150 added="2025-02-11T17:22:00Z"
+		history {
+			event at="2025-02-11T17:22:00Z" action=add rank=1 title="All Quiet on the Western Front" year=2022 tmdb=49046 imdb=tt1016150
+		}
+	}
+	cell decade=2020 criterion=drama {
+		entry title=Oppenheimer year=2023 tmdb=872585 imdb=tt15398776 added="2025-04-07T16:36:00Z"
+		history {
+			event at="2025-04-07T16:36:00Z" action=add rank=1 title=Oppenheimer year=2023 tmdb=872585 imdb=tt15398776
+		}
+	}
+}
+matrix tv {
+	decades 1980 1990 2000 2010 2020
+	criteria action crime "most intense" drama
+	cell decade=1980 criterion=action {
+		entry title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759 added="2025-03-05T14:39:00Z"
+		entry title="The A-Team" aired-from=1983 aired-to=1987 tmdb=1516 imdb=tt0084967 added="2025-02-07T11:02:00Z"
+		entry title="Knight Rider" aired-from=1982 aired-to=1986 tmdb=2384 imdb=tt0083437 added="2025-02-23T19:29:00Z"
+		history {
+			event at="2025-02-07T11:02:00Z" action=add rank=1 title="The A-Team" aired-from=1983 aired-to=1987 tmdb=1516 imdb=tt0084967
+			event at="2025-02-23T19:29:00Z" action=add rank=2 title="Knight Rider" aired-from=1982 aired-to=1986 tmdb=2384 imdb=tt0083437
+			event at="2025-03-05T14:39:00Z" action=add rank=1 title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759
+		}
+	}
+	cell decade=1980 criterion=crime {
+		entry title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759 added="2025-07-18T12:58:00Z"
+		entry title="Hill Street Blues" aired-from=1981 aired-to=1987 tmdb=3828 imdb=tt0081873 added="2025-05-30T07:08:00Z"
+		history {
+			event at="2025-05-30T07:08:00Z" action=add rank=1 title="Hill Street Blues" aired-from=1981 aired-to=1987 tmdb=3828 imdb=tt0081873
+			event at="2025-07-18T12:58:00Z" action=add rank=1 title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759
+		}
+	}
+	cell decade=1990 criterion=action {
+		entry title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759 added="2025-04-08T00:56:00Z"
+		entry title="The X-Files" aired-from=1993 aired-to=2018 tmdb=4087 imdb=tt0106179 added="2025-03-10T12:27:00Z"
+		history {
+			event at="2025-03-10T12:27:00Z" action=add rank=1 title="The X-Files" aired-from=1993 aired-to=2018 tmdb=4087 imdb=tt0106179
+			event at="2025-04-08T00:56:00Z" action=add rank=1 title="Miami Vice" aired-from=1984 aired-to=1990 tmdb=1908 imdb=tt0086759
+		}
+	}
+	cell decade=1990 criterion=crime {
+		entry title="NYPD Blue" aired-from=1993 aired-to=2005 tmdb=194 imdb=tt0106079 added="2025-05-09T11:32:00Z"
+		entry title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842 added="2025-04-18T08:24:00Z"
+		history {
+			event at="2025-04-18T08:24:00Z" action=add rank=1 title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842
+			event at="2025-05-09T11:32:00Z" action=add rank=1 title="NYPD Blue" aired-from=1993 aired-to=2005 tmdb=194 imdb=tt0106079
+		}
+	}
+	cell decade=1990 criterion="most intense" {
+		entry title=Oz aired-from=1997 aired-to=2003 tmdb=3322 imdb=tt0118421 added="2025-06-26T03:38:00Z"
+		entry title="The X-Files" aired-from=1993 aired-to=2018 tmdb=4087 imdb=tt0106179 added="2025-03-19T12:19:00Z"
+		history {
+			event at="2025-03-19T12:19:00Z" action=add rank=1 title="The X-Files" aired-from=1993 aired-to=2018 tmdb=4087 imdb=tt0106179
+			event at="2025-06-26T03:38:00Z" action=add rank=1 title=Oz aired-from=1997 aired-to=2003 tmdb=3322 imdb=tt0118421
+		}
+	}
+	cell decade=1990 criterion=drama {
+		entry title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842 added="2025-04-12T01:37:00Z"
+		history {
+			event at="2025-04-12T01:37:00Z" action=add rank=1 title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842
+		}
+	}
+	cell decade=2000 criterion=action {
+		entry title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331 added="2025-03-16T05:19:00Z"
+		entry title="Band of Brothers" aired-from=2001 aired-to=2001 tmdb=4613 imdb=tt0185906 added="2025-02-14T13:55:00Z"
+		history {
+			event at="2025-02-14T13:55:00Z" action=add rank=1 title="Band of Brothers" aired-from=2001 aired-to=2001 tmdb=4613 imdb=tt0185906
+			event at="2025-03-16T05:19:00Z" action=add rank=1 title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331
+		}
+	}
+	cell decade=2000 criterion=crime {
+		entry title="The Wire" aired-from=2002 aired-to=2008 tmdb=1438 imdb=tt0306414 added="2025-08-25T15:11:00Z"
+		entry title="The Shield" aired-from=2002 aired-to=2008 tmdb=1414 imdb=tt0286486 added="2025-02-04T00:26:00Z"
+		entry title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842 added="2025-08-06T06:20:00Z"
+		history {
+			event at="2025-02-04T00:26:00Z" action=add rank=1 title="The Shield" aired-from=2002 aired-to=2008 tmdb=1414 imdb=tt0286486
+			event at="2025-08-06T06:20:00Z" action=add rank=2 title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842
+			event at="2025-08-25T15:11:00Z" action=add rank=2 title="The Wire" aired-from=2002 aired-to=2008 tmdb=1438 imdb=tt0306414
+			event at="2025-08-27T11:13:00Z" action=move from=2 rank=1 title="The Wire" aired-from=2002 aired-to=2008 tmdb=1438 imdb=tt0306414
+		}
+	}
+	cell decade=2000 criterion="most intense" {
+		entry title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747 added="2025-06-26T17:19:00Z"
+		entry title=Oz aired-from=1997 aired-to=2003 tmdb=3322 imdb=tt0118421 added="2025-05-12T01:50:00Z"
+		entry title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331 added="2025-05-17T01:11:00Z"
+		history {
+			event at="2025-05-12T01:50:00Z" action=add rank=1 title=Oz aired-from=1997 aired-to=2003 tmdb=3322 imdb=tt0118421
+			event at="2025-05-17T01:11:00Z" action=add rank=2 title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331
+			event at="2025-06-26T17:19:00Z" action=add rank=2 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+			event at="2025-08-02T06:53:00Z" action=move from=2 rank=1 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+		}
+	}
+	cell decade=2000 criterion=drama {
+		entry title="Band of Brothers" aired-from=2001 aired-to=2001 tmdb=4613 imdb=tt0185906 added="2025-09-04T23:02:00Z"
+		entry title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842 added="2025-08-31T17:37:00Z"
+		entry title=Deadwood aired-from=2004 aired-to=2006 tmdb=1406 imdb=tt0348914 added="2025-09-02T11:11:00Z"
+		history {
+			event at="2025-08-31T17:37:00Z" action=add rank=1 title="The Sopranos" aired-from=1999 aired-to=2007 tmdb=1398 imdb=tt0141842
+			event at="2025-09-02T11:11:00Z" action=add rank=2 title=Deadwood aired-from=2004 aired-to=2006 tmdb=1406 imdb=tt0348914
+			event at="2025-09-04T23:02:00Z" action=add rank=1 title="Band of Brothers" aired-from=2001 aired-to=2001 tmdb=4613 imdb=tt0185906
+		}
+	}
+	cell decade=2010 criterion=action {
+		entry title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331 added="2025-04-13T23:03:00Z"
+		entry title=Justified aired-from=2010 aired-to=2015 tmdb=1436 imdb=tt1489428 added="2025-02-22T18:13:00Z"
+		entry title=Banshee aired-from=2013 aired-to=2016 tmdb=41727 imdb=tt2017109 added="2025-03-31T11:23:00Z"
+		history {
+			event at="2025-02-22T18:13:00Z" action=add rank=1 title=Justified aired-from=2010 aired-to=2015 tmdb=1436 imdb=tt1489428
+			event at="2025-03-31T11:23:00Z" action=add rank=2 title=Banshee aired-from=2013 aired-to=2016 tmdb=41727 imdb=tt2017109
+			event at="2025-04-13T23:03:00Z" action=add rank=2 title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331
+			event at="2025-07-18T05:42:00Z" action=move from=2 rank=1 title="24" aired-from=2001 aired-to=2014 tmdb=1973 imdb=tt0285331
+		}
+	}
+	cell decade=2010 criterion=crime {
+		entry title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747 added="2025-07-06T03:53:00Z"
+		entry title=Justified aired-from=2010 aired-to=2015 tmdb=1436 imdb=tt1489428 added="2025-06-25T02:37:00Z"
+		entry title="True Detective" aired-from=2014 tmdb=46648 imdb=tt2356777 added="2025-07-02T17:06:00Z"
+		history {
+			event at="2025-06-25T02:37:00Z" action=add rank=1 title=Justified aired-from=2010 aired-to=2015 tmdb=1436 imdb=tt1489428
+			event at="2025-07-02T17:06:00Z" action=add rank=2 title="True Detective" aired-from=2014 tmdb=46648 imdb=tt2356777
+			event at="2025-07-06T03:53:00Z" action=add rank=2 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+			event at="2025-07-28T01:55:00Z" action=move from=2 rank=1 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+		}
+	}
+	cell decade=2010 criterion="most intense" {
+		entry title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747 added="2025-08-20T06:23:00Z"
+		entry title=Chernobyl aired-from=2019 aired-to=2019 tmdb=87108 imdb=tt7366338 added="2025-04-08T16:19:00Z"
+		entry title="Game of Thrones" aired-from=2011 aired-to=2019 tmdb=1399 imdb=tt0944947 added="2025-08-08T10:14:00Z"
+		history {
+			event at="2025-04-08T16:19:00Z" action=add rank=1 title=Chernobyl aired-from=2019 aired-to=2019 tmdb=87108 imdb=tt7366338
+			event at="2025-08-08T10:14:00Z" action=add rank=2 title="Game of Thrones" aired-from=2011 aired-to=2019 tmdb=1399 imdb=tt0944947
+			event at="2025-08-20T06:23:00Z" action=add rank=2 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+			event at="2025-08-31T06:43:00Z" action=move from=2 rank=1 title="Breaking Bad" aired-from=2008 aired-to=2013 tmdb=1396 imdb=tt0903747
+		}
+	}
+	cell decade=2010 criterion=drama {
+		entry title="Game of Thrones" aired-from=2011 aired-to=2019 tmdb=1399 imdb=tt0944947 added="2025-04-15T12:53:00Z"
+		entry title="Better Call Saul" aired-from=2015 aired-to=2022 tmdb=60059 imdb=tt3032476 added="2025-03-09T00:14:00Z"
+		history {
+			event at="2025-03-09T00:14:00Z" action=add rank=1 title="Better Call Saul" aired-from=2015 aired-to=2022 tmdb=60059 imdb=tt3032476
+			event at="2025-04-15T12:53:00Z" action=add rank=1 title="Game of Thrones" aired-from=2011 aired-to=2019 tmdb=1399 imdb=tt0944947
+		}
+	}
+	cell decade=2020 criterion=action {
+		entry title=Reacher aired-from=2022 tmdb=108978 imdb=tt9288030 added="2025-06-02T06:48:00Z"
+		entry title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316 added="2025-02-17T07:46:00Z"
+		entry title="The Boys" aired-from=2019 aired-to=2026 tmdb=76479 imdb=tt1190634 added="2025-05-18T12:30:00Z"
+		history {
+			event at="2025-02-17T07:46:00Z" action=add rank=1 title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316
+			event at="2025-05-18T12:30:00Z" action=add rank=2 title="The Boys" aired-from=2019 aired-to=2026 tmdb=76479 imdb=tt1190634
+			event at="2025-06-02T06:48:00Z" action=add rank=1 title=Reacher aired-from=2022 tmdb=108978 imdb=tt9288030
+		}
+	}
+	cell decade=2020 criterion=crime {
+		entry title="Slow Horses" aired-from=2022 tmdb=95480 imdb=tt5875444 added="2025-07-20T19:28:00Z"
+		entry title="Better Call Saul" aired-from=2015 aired-to=2022 tmdb=60059 imdb=tt3032476 added="2025-07-08T13:25:00Z"
+		history {
+			event at="2025-07-08T13:25:00Z" action=add rank=1 title="Better Call Saul" aired-from=2015 aired-to=2022 tmdb=60059 imdb=tt3032476
+			event at="2025-07-20T19:28:00Z" action=add rank=1 title="Slow Horses" aired-from=2022 tmdb=95480 imdb=tt5875444
+		}
+	}
+	cell decade=2020 criterion="most intense" {
+		entry title=Andor aired-from=2022 aired-to=2025 tmdb=83867 imdb=tt9253284 added="2025-08-20T17:18:00Z"
+		entry title="The Bear" aired-from=2022 aired-to=2026 tmdb=136315 imdb=tt14452776 added="2025-06-21T22:42:00Z"
+		entry title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316 added="2025-07-16T18:38:00Z"
+		history {
+			event at="2025-06-21T22:42:00Z" action=add rank=1 title="The Bear" aired-from=2022 aired-to=2026 tmdb=136315 imdb=tt14452776
+			event at="2025-07-16T18:38:00Z" action=add rank=2 title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316
+			event at="2025-08-20T17:18:00Z" action=add rank=1 title=Andor aired-from=2022 aired-to=2025 tmdb=83867 imdb=tt9253284
+		}
+	}
+	cell decade=2020 criterion=drama {
+		entry title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316 added="2025-06-09T13:51:00Z"
+		entry title="The Bear" aired-from=2022 aired-to=2026 tmdb=136315 imdb=tt14452776 added="2025-02-20T04:48:00Z"
+		entry title=Andor aired-from=2022 aired-to=2025 tmdb=83867 imdb=tt9253284 added="2025-04-10T17:27:00Z"
+		history {
+			event at="2025-02-20T04:48:00Z" action=add rank=1 title="The Bear" aired-from=2022 aired-to=2026 tmdb=136315 imdb=tt14452776
+			event at="2025-04-10T17:27:00Z" action=add rank=2 title=Andor aired-from=2022 aired-to=2025 tmdb=83867 imdb=tt9253284
+			event at="2025-06-09T13:51:00Z" action=add rank=2 title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316
+			event at="2025-06-20T14:03:00Z" action=move from=2 rank=1 title=Shōgun aired-from=2024 tmdb=126308 imdb=tt2788316
+		}
+	}
+}
+matrix music {
+	decades 1960 1970 1980 1990 2000 2010 2020
+	criteria "classic rock" "best road-trip album" heaviest "live album"
+	cell decade=1960 criterion="classic rock" {
+		entry title="Abbey Road" artist="The Beatles" year=1969 mbid="9162580e-5df4-32de-80cc-f45a8d8a9b1d" added="2025-04-19T11:42:00Z"
+		entry title="Let It Bleed" artist="The Rolling Stones" year=1969 mbid="784c0edd-0f37-33a2-9ca5-dff87b4f999c" added="2025-03-04T02:24:00Z"
+		entry title="Are You Experienced" artist="The Jimi Hendrix Experience" year=1967 mbid=da40e720-2097-3730-8a7f-0c2ddbff4a96 added="2025-03-17T20:14:00Z"
+		history {
+			event at="2025-03-04T02:24:00Z" action=add rank=1 title="Let It Bleed" artist="The Rolling Stones" year=1969 mbid="784c0edd-0f37-33a2-9ca5-dff87b4f999c"
+			event at="2025-03-17T20:14:00Z" action=add rank=2 title="Are You Experienced" artist="The Jimi Hendrix Experience" year=1967 mbid=da40e720-2097-3730-8a7f-0c2ddbff4a96
+			event at="2025-04-19T11:42:00Z" action=add rank=2 title="Abbey Road" artist="The Beatles" year=1969 mbid="9162580e-5df4-32de-80cc-f45a8d8a9b1d"
+			event at="2025-05-27T16:46:00Z" action=move from=2 rank=1 title="Abbey Road" artist="The Beatles" year=1969 mbid="9162580e-5df4-32de-80cc-f45a8d8a9b1d"
+		}
+	}
+	cell decade=1960 criterion="best road-trip album" {
+		entry title="Highway 61 Revisited" artist="Bob Dylan" year=1965 mbid=fb48b1dc-412f-36aa-8820-1023c08c46c6 added="2025-07-14T23:13:00Z"
+		history {
+			event at="2025-07-14T23:13:00Z" action=add rank=1 title="Highway 61 Revisited" artist="Bob Dylan" year=1965 mbid=fb48b1dc-412f-36aa-8820-1023c08c46c6
+		}
+	}
+	cell decade=1960 criterion=heaviest {
+		entry title="Led Zeppelin" artist="Led Zeppelin" year=1969 mbid="0f18ec88-aa87-38a9-8a65-f03d81763560" added="2025-02-02T05:23:00Z"
+		history {
+			event at="2025-02-02T05:23:00Z" action=add rank=1 title="Led Zeppelin" artist="Led Zeppelin" year=1969 mbid="0f18ec88-aa87-38a9-8a65-f03d81763560"
+		}
+	}
+	cell decade=1970 criterion="classic rock" {
+		entry title="Led Zeppelin IV" artist="Led Zeppelin" year=1971 mbid="2e61da88-39e9-3473-81d2-c964cb394952" added="2025-08-15T10:46:00Z"
+		entry title="Who's Next" artist="The Who" year=1971 mbid="9584e28b-66a7-3846-8d52-b3008a283539" added="2025-05-24T06:29:00Z"
+		entry title="Born to Run" artist="Bruce Springsteen" year=1975 mbid="39b22944-7503-3937-8bba-09b17281cc6a" added="2025-06-06T05:31:00Z"
+		entry title="Exile on Main St." artist="The Rolling Stones" year=1972 mbid="4838a3c9-fd2b-30a5-83eb-e32545b5d7fc" added="2025-06-24T17:30:00Z"
+		entry title="Sticky Fingers" artist="The Rolling Stones" year=1971 mbid="4a4213d0-f224-3d51-bcca-476f61162681" added="2025-08-12T02:13:00Z"
+		history {
+			event at="2025-05-24T06:29:00Z" action=add rank=1 title="Who's Next" artist="The Who" year=1971 mbid="9584e28b-66a7-3846-8d52-b3008a283539"
+			event at="2025-05-26T23:18:00Z" action=add rank=2 title=Paranoid artist="Black Sabbath" year=1970 mbid=cc053745-c447-3566-8f27-bed5438c9133
+			event at="2025-06-06T05:31:00Z" action=add rank=3 title="Born to Run" artist="Bruce Springsteen" year=1975 mbid="39b22944-7503-3937-8bba-09b17281cc6a"
+			event at="2025-06-24T17:30:00Z" action=add rank=4 title="Exile on Main St." artist="The Rolling Stones" year=1972 mbid="4838a3c9-fd2b-30a5-83eb-e32545b5d7fc"
+			event at="2025-08-12T02:13:00Z" action=add rank=5 title="Sticky Fingers" artist="The Rolling Stones" year=1971 mbid="4a4213d0-f224-3d51-bcca-476f61162681"
+			event at="2025-08-15T10:46:00Z" action=add rank=1 title="Led Zeppelin IV" artist="Led Zeppelin" year=1971 mbid="2e61da88-39e9-3473-81d2-c964cb394952"
+			event at="2025-08-22T03:01:00Z" action=remove rank=3 title=Paranoid artist="Black Sabbath" year=1970 mbid=cc053745-c447-3566-8f27-bed5438c9133
+		}
+	}
+	cell decade=1970 criterion="best road-trip album" {
+		entry title="Born to Run" artist="Bruce Springsteen" year=1975 mbid="39b22944-7503-3937-8bba-09b17281cc6a" added="2025-07-04T05:42:00Z"
+		entry title="Hotel California" artist=Eagles year=1976 mbid="836f349a-0434-3e8b-a0bc-261f77a9f99c" added="2025-02-25T15:46:00Z"
+		entry title="Damn the Torpedoes" artist="Tom Petty and the Heartbreakers" year=1979 mbid="871631b9-651c-3c2e-88ae-3a2491d9eb6b" added="2025-06-11T02:22:00Z"
+		entry title=Boston artist=Boston year=1976 mbid=f0371fc4-3e22-3d8d-8ce3-4af873ea6f1c added="2025-06-19T17:43:00Z"
+		history {
+			event at="2025-02-25T15:46:00Z" action=add rank=1 title="Hotel California" artist=Eagles year=1976 mbid="836f349a-0434-3e8b-a0bc-261f77a9f99c"
+			event at="2025-06-11T02:22:00Z" action=add rank=2 title="Damn the Torpedoes" artist="Tom Petty and the Heartbreakers" year=1979 mbid="871631b9-651c-3c2e-88ae-3a2491d9eb6b"
+			event at="2025-06-19T17:43:00Z" action=add rank=3 title=Boston artist=Boston year=1976 mbid=f0371fc4-3e22-3d8d-8ce3-4af873ea6f1c
+			event at="2025-07-04T05:42:00Z" action=add rank=2 title="Born to Run" artist="Bruce Springsteen" year=1975 mbid="39b22944-7503-3937-8bba-09b17281cc6a"
+			event at="2025-08-28T20:13:00Z" action=move from=2 rank=1 title="Born to Run" artist="Bruce Springsteen" year=1975 mbid="39b22944-7503-3937-8bba-09b17281cc6a"
+		}
+	}
+	cell decade=1970 criterion=heaviest {
+		entry title=Paranoid artist="Black Sabbath" year=1970 mbid=cc053745-c447-3566-8f27-bed5438c9133 added="2025-07-23T03:52:00Z"
+		entry title="Master of Reality" artist="Black Sabbath" year=1971 mbid=e51e9779-2edc-3b39-959c-299fdb5ed940 added="2025-04-12T22:33:00Z"
+		entry title="Machine Head" artist="Deep Purple" year=1972 mbid=d00243c5-adcf-3018-9aa7-1957d7a5a774 added="2025-06-29T09:37:00Z"
+		history {
+			event at="2025-04-12T22:33:00Z" action=add rank=1 title="Master of Reality" artist="Black Sabbath" year=1971 mbid=e51e9779-2edc-3b39-959c-299fdb5ed940
+			event at="2025-06-29T09:37:00Z" action=add rank=2 title="Machine Head" artist="Deep Purple" year=1972 mbid=d00243c5-adcf-3018-9aa7-1957d7a5a774
+			event at="2025-07-23T03:52:00Z" action=add rank=2 title=Paranoid artist="Black Sabbath" year=1970 mbid=cc053745-c447-3566-8f27-bed5438c9133
+			event at="2025-08-13T23:08:00Z" action=move from=2 rank=1 title=Paranoid artist="Black Sabbath" year=1970 mbid=cc053745-c447-3566-8f27-bed5438c9133
+		}
+	}
+	cell decade=1970 criterion="live album" {
+		entry title="Live at Leeds" artist="The Who" year=1970 mbid="0ba3b960-9b4b-3191-bcc5-1e51169e5955" added="2025-08-01T12:34:00Z"
+		entry title="Frampton Comes Alive!" artist="Peter Frampton" year=1976 mbid=cbf9819e-4a0b-35f1-9b1c-ab34764cf10c added="2025-03-27T01:10:00Z"
+		entry title=Alive! artist=KISS year=1975 mbid=aa876c87-138c-339b-8176-abacb4e45259 added="2025-05-21T09:09:00Z"
+		history {
+			event at="2025-03-27T01:10:00Z" action=add rank=1 title="Frampton Comes Alive!" artist="Peter Frampton" year=1976 mbid=cbf9819e-4a0b-35f1-9b1c-ab34764cf10c
+			event at="2025-05-21T09:09:00Z" action=add rank=2 title=Alive! artist=KISS year=1975 mbid=aa876c87-138c-339b-8176-abacb4e45259
+			event at="2025-08-01T12:34:00Z" action=add rank=2 title="Live at Leeds" artist="The Who" year=1970 mbid="0ba3b960-9b4b-3191-bcc5-1e51169e5955"
+			event at="2025-08-04T19:33:00Z" action=move from=2 rank=1 title="Live at Leeds" artist="The Who" year=1970 mbid="0ba3b960-9b4b-3191-bcc5-1e51169e5955"
+		}
+	}
+	cell decade=1980 criterion="classic rock" {
+		entry title="Back in Black" artist="AC/DC" year=1980 mbid=d3bc1a64-7561-3787-b680-0003aa50f8f1 added="2025-08-18T04:57:00Z"
+		entry title="Born in the U.S.A." artist="Bruce Springsteen" year=1984 mbid="3c39a076-8e52-38f2-8076-260d0672fb23" added="2025-07-04T17:17:00Z"
+		entry title="The Joshua Tree" artist=U2 year=1987 mbid="6f3e9fa6-be7a-3de8-a2b2-2072ece8a54d" added="2025-08-11T00:45:00Z"
+		history {
+			event at="2025-07-04T17:17:00Z" action=add rank=1 title="Born in the U.S.A." artist="Bruce Springsteen" year=1984 mbid="3c39a076-8e52-38f2-8076-260d0672fb23"
+			event at="2025-08-11T00:45:00Z" action=add rank=2 title="The Joshua Tree" artist=U2 year=1987 mbid="6f3e9fa6-be7a-3de8-a2b2-2072ece8a54d"
+			event at="2025-08-18T04:57:00Z" action=add rank=2 title="Back in Black" artist="AC/DC" year=1980 mbid=d3bc1a64-7561-3787-b680-0003aa50f8f1
+			event at="2025-09-03T03:37:00Z" action=move from=2 rank=1 title="Back in Black" artist="AC/DC" year=1980 mbid=d3bc1a64-7561-3787-b680-0003aa50f8f1
+		}
+	}
+	cell decade=1980 criterion="best road-trip album" {
+		entry title="Full Moon Fever" artist="Tom Petty" year=1989 mbid=ffbef03e-3651-39db-8a2f-e140dc5aa219 added="2025-08-17T07:04:00Z"
+		entry title=Escape artist=Journey year=1981 mbid="89ed7ed6-4292-3892-b0de-c9c27005c08d" added="2025-06-17T22:22:00Z"
+		entry title="Born in the U.S.A." artist="Bruce Springsteen" year=1984 mbid="3c39a076-8e52-38f2-8076-260d0672fb23" added="2025-08-09T01:32:00Z"
+		history {
+			event at="2025-06-17T22:22:00Z" action=add rank=1 title=Escape artist=Journey year=1981 mbid="89ed7ed6-4292-3892-b0de-c9c27005c08d"
+			event at="2025-08-09T01:32:00Z" action=add rank=2 title="Born in the U.S.A." artist="Bruce Springsteen" year=1984 mbid="3c39a076-8e52-38f2-8076-260d0672fb23"
+			event at="2025-08-17T07:04:00Z" action=add rank=2 title="Full Moon Fever" artist="Tom Petty" year=1989 mbid=ffbef03e-3651-39db-8a2f-e140dc5aa219
+			event at="2025-08-23T02:48:00Z" action=move from=2 rank=1 title="Full Moon Fever" artist="Tom Petty" year=1989 mbid=ffbef03e-3651-39db-8a2f-e140dc5aa219
+		}
+	}
+	cell decade=1980 criterion=heaviest {
+		entry title="Master of Puppets" artist=Metallica year=1986 mbid="3d00fb45-f8ab-3436-a8e1-b4bfc4d66913" added="2025-05-06T00:15:00Z"
+		entry title="Appetite for Destruction" artist="Guns N' Roses" year=1987 mbid=a0b94d0a-210b-4b15-bd1d-93be2196c14a added="2025-03-07T14:15:00Z"
+		entry title="Back in Black" artist="AC/DC" year=1980 mbid=d3bc1a64-7561-3787-b680-0003aa50f8f1 added="2025-03-14T10:51:00Z"
+		history {
+			event at="2025-03-07T14:15:00Z" action=add rank=1 title="Appetite for Destruction" artist="Guns N' Roses" year=1987 mbid=a0b94d0a-210b-4b15-bd1d-93be2196c14a
+			event at="2025-03-14T10:51:00Z" action=add rank=2 title="Back in Black" artist="AC/DC" year=1980 mbid=d3bc1a64-7561-3787-b680-0003aa50f8f1
+			event at="2025-05-06T00:15:00Z" action=add rank=1 title="Master of Puppets" artist=Metallica year=1986 mbid="3d00fb45-f8ab-3436-a8e1-b4bfc4d66913"
+		}
+	}
+	cell decade=1990 criterion="classic rock" {
+		entry title=Wildflowers artist="Tom Petty" year=1994 mbid="80a0451a-d135-3517-96e4-3629dc4f66b9" added="2025-03-27T23:53:00Z"
+		entry title=Ten artist="Pearl Jam" year=1991 mbid=cea5d18a-1924-3cda-bebc-38933834b25d added="2025-02-09T06:23:00Z"
+		history {
+			event at="2025-02-09T06:23:00Z" action=add rank=1 title=Ten artist="Pearl Jam" year=1991 mbid=cea5d18a-1924-3cda-bebc-38933834b25d
+			event at="2025-03-27T23:53:00Z" action=add rank=1 title=Wildflowers artist="Tom Petty" year=1994 mbid="80a0451a-d135-3517-96e4-3629dc4f66b9"
+		}
+	}
+	cell decade=1990 criterion="best road-trip album" {
+		entry title=Wildflowers artist="Tom Petty" year=1994 mbid="80a0451a-d135-3517-96e4-3629dc4f66b9" added="2025-04-11T13:31:00Z"
+		history {
+			event at="2025-04-11T13:31:00Z" action=add rank=1 title=Wildflowers artist="Tom Petty" year=1994 mbid="80a0451a-d135-3517-96e4-3629dc4f66b9"
+		}
+	}
+	cell decade=1990 criterion=heaviest {
+		entry title=Metallica artist=Metallica year=1991 mbid=e8f70201-8899-3f0c-9e07-5d6495bc8046 added="2025-04-29T20:49:00Z"
+		entry title="Vulgar Display of Power" artist=Pantera year=1992 mbid="814e0b20-6884-31c5-9d99-d215f048cfd6" added="2025-03-23T11:51:00Z"
+		history {
+			event at="2025-03-23T11:51:00Z" action=add rank=1 title="Vulgar Display of Power" artist=Pantera year=1992 mbid="814e0b20-6884-31c5-9d99-d215f048cfd6"
+			event at="2025-04-29T20:49:00Z" action=add rank=1 title=Metallica artist=Metallica year=1991 mbid=e8f70201-8899-3f0c-9e07-5d6495bc8046
+		}
+	}
+	cell decade=1990 criterion="live album" {
+		entry title="MTV Unplugged in New York" artist=Nirvana year=1994 mbid=fb3770f6-83fb-32b7-85c4-1f522a92287e added="2025-03-30T06:53:00Z"
+		history {
+			event at="2025-03-30T06:53:00Z" action=add rank=1 title="MTV Unplugged in New York" artist=Nirvana year=1994 mbid=fb3770f6-83fb-32b7-85c4-1f522a92287e
+		}
+	}
+	cell decade=2000 criterion="classic rock" {
+		entry title="The Rising" artist="Bruce Springsteen" year=2002 mbid=d19453c0-cd72-3468-b110-0f898c111e5e added="2025-05-27T22:48:00Z"
+		history {
+			event at="2025-05-27T22:48:00Z" action=add rank=1 title="The Rising" artist="Bruce Springsteen" year=2002 mbid=d19453c0-cd72-3468-b110-0f898c111e5e
+		}
+	}
+	cell decade=2000 criterion="best road-trip album" {
+		entry title=Elephant artist="The White Stripes" year=2003 mbid=d85b9684-4277-3565-b89b-115c8b4b7fd3 added="2025-03-27T08:21:00Z"
+		history {
+			event at="2025-03-27T08:21:00Z" action=add rank=1 title=Elephant artist="The White Stripes" year=2003 mbid=d85b9684-4277-3565-b89b-115c8b4b7fd3
+		}
+	}
+	cell decade=2000 criterion=heaviest {
+		entry title=Leviathan artist=Mastodon year=2004 mbid="7902c486-f670-3336-9850-b4112079d9e6" added="2025-03-01T12:51:00Z"
+		history {
+			event at="2025-03-01T12:51:00Z" action=add rank=1 title=Leviathan artist=Mastodon year=2004 mbid="7902c486-f670-3336-9850-b4112079d9e6"
+		}
+	}
+	cell decade=2010 criterion="classic rock" {
+		entry title=Brothers artist="The Black Keys" year=2010 mbid="2a2b851c-bba6-4584-80c0-19af4a55e286" added="2025-04-21T15:34:00Z"
+		history {
+			event at="2025-04-21T15:34:00Z" action=add rank=1 title=Brothers artist="The Black Keys" year=2010 mbid="2a2b851c-bba6-4584-80c0-19af4a55e286"
+		}
+	}
+	cell decade=2010 criterion="best road-trip album" {
+		entry title="Lost in the Dream" artist="The War on Drugs" year=2014 mbid="943b191f-616f-4091-8516-0979987b5eef" added="2025-05-13T08:44:00Z"
+		entry title=Brothers artist="The Black Keys" year=2010 mbid="2a2b851c-bba6-4584-80c0-19af4a55e286" added="2025-03-28T15:31:00Z"
+		history {
+			event at="2025-03-28T15:31:00Z" action=add rank=1 title=Brothers artist="The Black Keys" year=2010 mbid="2a2b851c-bba6-4584-80c0-19af4a55e286"
+			event at="2025-05-13T08:44:00Z" action=add rank=1 title="Lost in the Dream" artist="The War on Drugs" year=2014 mbid="943b191f-616f-4091-8516-0979987b5eef"
+		}
+	}
+	cell decade=2020 criterion="best road-trip album" {
+		entry title="I Don't Live Here Anymore" artist="The War on Drugs" year=2021 mbid=af8f5795-7d03-449d-b6ee-65cf4b1e3a95 added="2025-05-28T14:12:00Z"
+		history {
+			event at="2025-05-28T14:12:00Z" action=add rank=1 title="I Don't Live Here Anymore" artist="The War on Drugs" year=2021 mbid=af8f5795-7d03-449d-b6ee-65cf4b1e3a95
+		}
+	}
+}

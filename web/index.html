@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>media-goat</title>
+  <!-- Small sizes are a headshot that reads in a tab; 64px and up show the goat on the summit. -->
+  <link rel="icon" href="/icon-16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-view="home" data-media="movie">
+  <!-- The room's light: the focused pick's art, behind everything. -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="layer" data-layer="a"></div>
+    <div class="layer" data-layer="b"></div>
+  </div>
+
+  <nav class="bar" aria-label="View">
+    <a class="brand" href="#" aria-label="media-goat home"><img src="/icon-64.png" alt="" width="34" height="34"><span>media-goat</span></a>
+    <div class="tabs" role="tablist" aria-label="Section">
+      <button role="tab" data-view="movie">Movies</button>
+      <button role="tab" data-view="tv">TV</button>
+      <button role="tab" data-view="music">Music</button>
+    </div>
+    <p class="now" id="now" aria-hidden="true"></p>
+    <!-- PROFILE-03/06: each person in their own color; the people selected merge into one badge. -->
+    <div class="people" id="people" role="group" aria-label="Whose picks"></div>
+  </nav>
+
+  <!-- PROFILE-07: a category you've scrolled past stays reachable as a strip under the bar. -->
+  <nav class="dock" id="dock" aria-label="Categories above"></nav>
+
+  <header class="hero" id="hero" aria-live="polite">
+    <img class="hero-cover" id="hero-cover" alt="" hidden>
+    <div class="hero-text">
+      <p class="hero-year" id="hero-year"></p>
+      <h1 class="hero-title" id="hero-title">Loading</h1>
+      <p class="hero-meta" id="hero-meta"></p>
+    </div>
+  </header>
+
+  <main>
+    <section id="home-view" class="home" aria-label="Profile home"></section>
+
+    <section id="title-view" class="title-page" hidden aria-label="Title"></section>
+
+    <section id="matrix-view" hidden>
+      <!-- DISPLAY-03: no hero here; the grid is the page, under a plain heading. -->
+      <div class="grid-head">
+        <h1 class="grid-title" id="grid-title"></h1>
+        <button id="edit-matrix" class="ghost">Edit rows and columns</button>
+      </div>
+      <!-- BLEND-04: criteria as toggle chips; the picks for the chips that are on sit right here, in view. -->
+      <section class="blend-bar" id="blend-bar" hidden aria-label="Blend">
+        <div class="vibes" id="vibes" role="group" aria-label="Vibes"></div>
+      </section>
+      <section class="vibe-section" id="vibe-section" hidden aria-label="Picks for this vibe">
+        <div class="shelf-row" id="vibe-shelf" role="list"></div>
+      </section>
+      <div class="matrix" id="matrix" role="grid" aria-label="GOAT matrix"></div>
+    </section>
+  </main>
+
+  <!-- The add panel: small, and a click outside closes it. -->
+  <dialog id="cell-dialog" class="panel" aria-labelledby="cell-title">
+    <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+    <h2 id="cell-title"></h2>
+    <section id="adder" class="adder">
+      <form id="search-form" class="search">
+        <input id="search-q" type="search" placeholder="Search by title" autocomplete="off" aria-describedby="search-range">
+        <button>Search</button>
+      </form>
+      <div class="add-options">
+        <p class="range" id="search-range"></p>
+        <label>Add at <select id="add-rank"></select></label>
+      </div>
+      <p class="note" id="search-note"></p>
+      <ul class="results" id="results"></ul>
+      <details id="manual">
+        <summary>Enter it by hand</summary>
+        <form id="manual-form" class="manual">
+          <label>Title <input name="title" required></label>
+          <label data-for="music">Artist <input name="artist"></label>
+          <label data-for="movie music">Year <input name="year" type="number" min="1880" max="2100"></label>
+          <label data-for="tv">First aired <input name="aired-from" type="number" min="1920" max="2100"></label>
+          <label data-for="tv">Last aired <input name="aired-to" type="number" min="1920" max="2100" placeholder="still on"></label>
+          <button>Continue</button>
+        </form>
+      </details>
+    </section>
+  </dialog>
+
+  <dialog id="editor" class="sheet" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-close"><button aria-label="Close">Close</button></form>
+    <h2 id="editor-title">Rows and columns</h2>
+    <h3>Decades</h3>
+    <div class="decades" id="decades"></div>
+    <h3>Criteria</h3>
+    <ol class="criteria" id="criteria"></ol>
+    <form id="criterion-form" class="search">
+      <input id="criterion-name" placeholder="A genre, or a superlative like 'scariest'" autocomplete="off">
+      <button>Add criterion</button>
+    </form>
+    <p class="note" id="starter-note"></p>
+    <div class="chips" id="starters"></div>
+  </dialog>
+
+  <dialog id="new-profile" class="confirm" aria-labelledby="np-title">
+    <form method="dialog" id="np-form">
+      <h2 id="np-title">New profile</h2>
+      <label>Name <input name="name" required autocomplete="off"></label>
+      <p class="note">Each person gets their own picks. Blend profiles later to decide what to put on together.</p>
+      <div class="actions">
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="create" class="primary">Create profile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

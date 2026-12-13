@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- masthead:block head -->
+  <meta charset="UTF-8">
+  <meta name="generator" content="masthead 0.6.0; template d0dee8ac6481">
+  <title>media-goat</title>
+  <meta name="description" content="media-goat documentation">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <meta http-equiv="content-language" content="en">
+  <link rel="icon" href="icon-128.png" sizes="128x128" type="image/png">
+  <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css">
+  <style>
+    /* masthead:block palettes */
+    /* ── Palettes (always available) ─────────────────────── */
+    :root {
+      --dracula-bg:         #282a36;
+      --dracula-current:    #44475a;
+      --dracula-fg:         #f8f8f2;
+      --dracula-comment:    #6272a4;
+      --dracula-cyan:       #8be9fd;
+      --dracula-green:      #50fa7b;
+      --dracula-orange:     #ffb86c;
+      --dracula-pink:       #ff79c6;
+      --dracula-purple:     #bd93f9;
+      --dracula-red:        #ff5555;
+      --dracula-yellow:     #f1fa8c;
+
+      --alucard-bg:         #f8f8f2;
+      --alucard-current:    #e6e6e0;
+      --alucard-fg:         #282a36;
+      --alucard-comment:    #6272a4;
+      --alucard-cyan:       #0b7c8c;
+      --alucard-green:      #19822a;
+      --alucard-orange:     #bb5012;
+      --alucard-pink:       #c33e74;
+      --alucard-purple:     #784bc7;
+      --alucard-red:        #d43535;
+      --alucard-yellow:     #7f7113;
+    }
+
+    /* masthead:block theme-switching */
+    /* ── Theme switching (only sets color-scheme) ────────── */
+    :root, [data-theme="dark"]  { color-scheme: dark; }
+    [data-theme="light"]        { color-scheme: light; }
+
+    /* masthead:block semantic-tokens */
+    /* ── Semantic mappings — light-dark(light, dark) ──────
+         Every variable is defined once; forgetting a mode
+         is impossible because both values sit side-by-side.
+         The first group are docsify core theme variables; its
+         own dark add-on isn't loaded, since these carry both
+         modes. The rest are masthead's own. */
+    :root {
+      /* docsify core theme. It derives its grays (--color-mono-*) and
+         theme tints from these three. */
+      --color-bg:                          light-dark(var(--alucard-bg),      var(--dracula-bg));
+      --color-text:                        light-dark(var(--alucard-fg),      var(--dracula-fg));
+      --theme-color:                       light-dark(var(--alucard-purple),  var(--dracula-purple));
+      --font-weight:                       400;
+      --strong-color:                      var(--color-text);
+      --heading-color:                     var(--color-text);
+      --border-color:                      light-dark(var(--alucard-current), var(--dracula-current));
+      --sidebar-width:                     260px;
+      --sidebar-bg:                        light-dark(#eeeee8,               #21222c);
+      --sidebar-border-color:              light-dark(var(--alucard-comment), var(--dracula-comment));
+      --sidebar-link-color:                var(--color-text);
+      --sidebar-link-color-active:         var(--theme-color);
+      --sidebar-link-spacing:              0;
+      --sidebar-name-color:                light-dark(color-mix(in srgb, var(--alucard-pink) 80%, black), var(--dracula-pink));
+      --sidebar-name-font-family:          'JetBrains Mono', 'Courier New', monospace;
+      --sidebar-group-title-color:         var(--color-text);
+      /* Darkened in light mode: plain alucard-cyan is 3.9:1 on the table-row
+         and blockquote backgrounds. */
+      --link-color:                        light-dark(color-mix(in srgb, var(--alucard-cyan) 80%, black), var(--dracula-cyan));
+      --link-color-hover:                  light-dark(var(--alucard-purple),  var(--dracula-purple));
+      --link-underline-color:              color-mix(in srgb, var(--link-color) 40%, transparent);
+      --link-underline-color-hover:        var(--link-color-hover);
+      --blockquote-border-color:           light-dark(var(--alucard-comment), var(--dracula-comment));
+      --blockquote-bg:                     light-dark(var(--alucard-current), var(--dracula-current));
+      --blockquote-color:                  var(--color-text);
+      --blockquote-padding:                0.75em 1em;
+      --code-bg:                           light-dark(var(--alucard-current), var(--dracula-current));
+      --code-color:                        light-dark(var(--alucard-purple),  var(--dracula-yellow));
+      /* Code-block fill must differ from the page background so the block
+         reads as a distinct box. In dark mode that means NOT --dracula-bg
+         (which equals --color-bg) — use the darker #21222c, or the copy
+         button appears to float above bare text with no visible box. */
+      --codeblock-bg:                      light-dark(#eeeee8,               #21222c);
+      --codeblock-color:                   var(--color-text);
+      --form-element-bg:                   light-dark(#ffffff,               var(--dracula-current));
+      /* Dracula's comment color is 1.9:1 on the --dracula-current input; the
+         lightened mix clears AA (4.65:1). */
+      --form-element-border-color:         light-dark(var(--alucard-comment), color-mix(in srgb, var(--dracula-comment) 50%, white));
+      --form-element-color:                var(--color-text);
+      --table-row-alt-bg:                  light-dark(#ececec,               #2e303e);
+      --mark-bg:                           var(--dracula-yellow);
+      --mark-color:                        light-dark(var(--alucard-fg),      var(--dracula-bg));
+
+      /* masthead */
+      --table-header-color:                var(--color-text);
+      --table-header-background:           light-dark(#e0e0da,               var(--dracula-current));
+      /* [!NOTE] … [!CAUTION] alerts: the rule, title, and icon. docsify's
+         own callout colors are Tailwind tints made for a white page. */
+      --alert-note-color:                  light-dark(var(--alucard-cyan),    var(--dracula-cyan));
+      --alert-tip-color:                   light-dark(var(--alucard-green),   var(--dracula-green));
+      --alert-important-color:             light-dark(var(--alucard-purple),  var(--dracula-purple));
+      --alert-warning-color:               light-dark(var(--alucard-orange),  var(--dracula-orange));
+      --alert-caution-color:               light-dark(var(--alucard-red),     var(--dracula-red));
+      --search-placeholder-color:          var(--form-element-border-color);
+      --search-icon-color:                 var(--search-placeholder-color);
+      --search-border-color:               light-dark(var(--alucard-current), var(--dracula-current));
+      --theme-icon-color:                  light-dark(var(--alucard-orange),  var(--dracula-yellow));
+      /* Accent gradient start — host-tinted by masthead (purple for
+         GitHub, orange for GitLab). The mid/end stay cyan/pink for both. */
+      --titlebar-accent-start:             light-dark(var(--alucard-purple),  var(--dracula-purple));
+      --titlebar-accent-mid:               light-dark(var(--alucard-cyan),    var(--dracula-cyan));
+      --titlebar-accent-end:               light-dark(var(--alucard-pink),    var(--dracula-pink));
+      --toggle-bg:                         light-dark(rgba(0,0,0,0.08),      rgba(255,255,255,0.08));
+      --toggle-bg-hover:                   light-dark(rgba(0,0,0,0.12),      rgba(255,255,255,0.12));
+      --toggle-indicator:                  light-dark(rgba(255,255,255,0.95), rgba(255,255,255,0.12));
+      --toggle-active-color:               var(--theme-icon-color);
+      --toggle-inactive-color:             light-dark(var(--alucard-comment), color-mix(in srgb, var(--dracula-comment) 50%, white));
+      --copy-btn-bg:                       light-dark(rgba(0,0,0,0.06),       rgba(255,255,255,0.08));
+      --copy-btn-bg-hover:                 light-dark(rgba(0,0,0,0.12),       rgba(255,255,255,0.16));
+      --copy-btn-fg:                       light-dark(var(--alucard-comment), color-mix(in srgb, var(--dracula-comment) 50%, white));
+      --copy-btn-success-bg:               light-dark(rgba(25,130,42,0.14),   rgba(80,250,123,0.16));
+      --copy-btn-success-fg:               light-dark(var(--alucard-green),   var(--dracula-green));
+      /* Syntax tokens. docsify's core theme colors Prism tokens for one
+         background, so each mode gets its own. Alucard hues sit near 4.2:1
+         on the #eeeee8 code fill, so they are darkened to clear AA;
+         Dracula's comment color is lightened for the same reason. */
+      --code-token-comment:                light-dark(color-mix(in srgb, var(--alucard-comment) 80%, black), color-mix(in srgb, var(--dracula-comment) 70%, white));
+      --code-token-key:                    light-dark(color-mix(in srgb, var(--alucard-cyan)    80%, black), var(--dracula-cyan));
+      --code-token-keyword:                light-dark(color-mix(in srgb, var(--alucard-pink)    80%, black), var(--dracula-pink));
+      --code-token-string:                 light-dark(color-mix(in srgb, var(--alucard-yellow)  80%, black), var(--dracula-yellow));
+      --code-token-number:                 light-dark(color-mix(in srgb, var(--alucard-purple)  80%, black), var(--dracula-purple));
+      --code-token-function:               light-dark(color-mix(in srgb, var(--alucard-green)   80%, black), var(--dracula-green));
+      --code-token-variable:               light-dark(color-mix(in srgb, var(--alucard-orange)  80%, black), var(--dracula-orange));
+      --code-token-punctuation:            light-dark(var(--alucard-fg),      var(--dracula-fg));
+      --code-token-deleted:                light-dark(color-mix(in srgb, var(--alucard-red)     80%, black), var(--dracula-red));
+      /* Nodes given `class <node> highlight` in a mermaid diagram. Mermaid's
+         parser rejects var() in classDef, so CSS applies these instead. The
+         fill is a tint so the label color stays legible over the hatching. */
+      --diagram-highlight-fill:            light-dark(color-mix(in srgb, var(--alucard-orange) 30%, var(--alucard-bg)),
+                                                      color-mix(in srgb, var(--dracula-orange) 25%, var(--dracula-bg)));
+      --diagram-highlight-stroke:          light-dark(var(--alucard-orange),  var(--dracula-orange));
+      /* Icons drawn via mask-image so they recolor with button state. Stroke
+         color in the SVG is irrelevant — a mask keys off alpha, not paint. */
+      --icon-clipboard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+      --icon-search:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7.5'/%3E%3Cline x1='21' y1='21' x2='15.8' y2='15.8'/%3E%3C/svg%3E");
+      --icon-check:     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    }
+
+    /* masthead:block element-overrides */
+    /* ── Element overrides the theme doesn't cover ───────── */
+    /* Heading scale: docsify's core theme sets h6 below body size, and the
+       block after an h6 with it, which makes deeply-nested headings and their
+       text hard to read — e.g. a catalog nesting tier > team > plugin lands
+       real headings at h5/h6. Step down, but never below body, and size
+       backticked names relative to their heading rather than the small
+       global code size. */
+    .markdown-section h5,
+    .markdown-section h6,
+    .markdown-section h6 + * { font-size: 1rem; }
+    .markdown-section :is(h1, h2, h3, h4, h5, h6) code {
+      font-size: 0.9em;
+    }
+    .markdown-section table th {
+      color: var(--table-header-color);
+      background-color: var(--table-header-background);
+    }
+    /* Browsers break an ISO date after its hyphens once a wide neighbour
+       squeezes the column, so a date in a <time> stays on one line. */
+    .markdown-section time { white-space: nowrap; }
+    .markdown-section .token.comment,
+    .markdown-section .token.prolog,
+    .markdown-section .token.doctype      { color: var(--code-token-comment); }
+    .markdown-section .token.key,
+    .markdown-section .token.property,
+    .markdown-section .token.attr-name,
+    .markdown-section .token.tag          { color: var(--code-token-key); }
+    .markdown-section .token.keyword,
+    .markdown-section .token.atrule,
+    .markdown-section .token.important,
+    .markdown-section .token.selector     { color: var(--code-token-keyword); }
+    .markdown-section .token.string,
+    .markdown-section .token.char,
+    .markdown-section .token.attr-value   { color: var(--code-token-string); }
+    .markdown-section .token.number,
+    .markdown-section .token.boolean,
+    .markdown-section .token.constant     { color: var(--code-token-number); }
+    .markdown-section .token.function,
+    .markdown-section .token.class-name,
+    .markdown-section .token.builtin,
+    .markdown-section .token.inserted     { color: var(--code-token-function); }
+    .markdown-section .token.deleted      { color: var(--code-token-deleted); }
+    .markdown-section .token.variable,
+    .markdown-section .token.interpolation,
+    .markdown-section .token.regex        { color: var(--code-token-variable); }
+    .markdown-section .token.punctuation,
+    .markdown-section .token.operator,
+    .markdown-section .token.scalar,
+    .markdown-section .token.entity,
+    .markdown-section .token.url          { color: var(--code-token-punctuation); }
+    /* Mermaid's dark theme sets labels to #ccc, which is 4.4:1 on its own
+       #585858 edge-label fill. Its rules are scoped by the SVG's id. */
+    .mermaid :is(.nodeLabel, .edgeLabel, .cluster-label) { color: var(--color-text) !important; }
+    /* A hand-drawn node is two paths: the hatch fill, then the outline. */
+    .mermaid .highlight .label-container > path:first-child { stroke: var(--diagram-highlight-fill); }
+    .mermaid .highlight .label-container > path:last-child  { stroke: var(--diagram-highlight-stroke); }
+    /* Long lines soft-wrap at whitespace (word boundaries) only — never
+       mid-token — so a command like `... add <URL>` breaks after `add` and the
+       URL stays intact on the next line rather than splitting mid-character.
+       Put `white-space: pre-wrap` on BOTH the `pre` and the inner `code`:
+       docsify's core theme sets `pre` on the block and `inherit` on its
+       code, and a site's own CSS may set either. Leave overflow-wrap at its
+       default `normal` — `anywhere`/`break-word` would break the URL
+       mid-character. Soft-wrap is copy-safe: textContent carries no inserted
+       breaks, so docsify-copy-code still yields the verbatim line. */
+    .markdown-section pre,
+    .markdown-section pre > code {
+      white-space: pre-wrap !important;
+    }
+    /* Opt-in atomic run: wrap an argument (a URL, a url-mapping) in
+       <span class="nowrap"> so the line breaks at the space *before* it and
+       the run stays whole, rather than splitting mid-token. See the "forcing a
+       break at a chosen point" note in references/docsify-template.md. The span doesn't change textContent, so
+       the copy button still yields the verbatim line. */
+    .markdown-section pre code .nowrap {
+      white-space: nowrap;
+    }
+    /* Hanging indent for the wrapped continuation line of a forced-break
+       command: the first line sits at the gutter, the wrapped argument is
+       inset a couple of chars so it reads as a continuation. Scoped to
+       `:has(.nowrap)` so it never shifts the lines of a normal multi-line
+       code block (where every line after the first would otherwise indent). */
+    .markdown-section pre:has(.nowrap) > code {
+      display: block;
+      padding-left: calc(1.5rem + 2ch) !important;
+      text-indent: -2ch;
+    }
+    /* masthead:block copy-button */
+    /* ── Copy button ───────────────────────────────────────
+       docsify-copy-code ships a hard-cornered label block pinned to the
+       panel corner that, on success, slides a "Copied" word out to its left.
+       Restyle it to a compact clipboard-icon button that flips to a green
+       check on copy, then reverts. The plugin toggles `.success`/`.error` on
+       the button and reveals it on `pre:hover` (and keyboard `:focus`); all
+       visuals key off those states.
+       Scoped under `.markdown-section` to outrank the plugin's own single-
+       class rules regardless of stylesheet insertion order. */
+    .markdown-section .docsify-copy-code-button {
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--copy-btn-bg);
+      opacity: 0;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .markdown-section pre:hover .docsify-copy-code-button,
+    .markdown-section .docsify-copy-code-button:focus {
+      opacity: 1;
+    }
+    /* Hide the theme's language label (pre[data-lang]::after). It shares
+       the top-right corner with the copy button and adds little, so the
+       corner belongs to the button alone. */
+    .markdown-section pre[data-lang]::after {
+      display: none;
+    }
+    .markdown-section .docsify-copy-code-button:hover {
+      background: var(--copy-btn-bg-hover);
+    }
+    /* The icon stands in for the label, but the label stays in the
+       accessibility tree as the button's name: hide it visually, not with
+       display: none. The slide-out "Copied"/"Error" words go entirely; the
+       plugin's own visually-hidden [aria-live] span announces the result. */
+    .markdown-section .docsify-copy-code-button > .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .markdown-section .docsify-copy-code-button > :is(.error, .success) { display: none; }
+    /* The plugin sets outline: 0, which leaves keyboard focus invisible. */
+    .markdown-section .docsify-copy-code-button:focus-visible {
+      outline: 2px solid var(--copy-btn-fg);
+      outline-offset: 2px;
+    }
+    /* Icon painted on the button via a mask so state changes recolor it. */
+    .markdown-section .docsify-copy-code-button::after {
+      content: "";
+      width: 15px;
+      height: 15px;
+      background-color: var(--copy-btn-fg);
+      -webkit-mask: var(--icon-clipboard) center / contain no-repeat;
+              mask: var(--icon-clipboard) center / contain no-repeat;
+      transition: background-color 0.2s ease;
+    }
+    /* Success: button + icon go green, check replaces clipboard, stays lit. */
+    .markdown-section .docsify-copy-code-button.success {
+      opacity: 1;
+      background: var(--copy-btn-success-bg);
+    }
+    .markdown-section .docsify-copy-code-button.success::after {
+      background-color: var(--copy-btn-success-fg);
+      -webkit-mask-image: var(--icon-check);
+              mask-image: var(--icon-check);
+    }
+    /* masthead:block search */
+    /* ── Search ─────────────────────────────────────────────
+         The search is a field inset on the 12px gutter the toggle uses; one
+         hairline under it closes the header. The chrome plugin moves it into
+         the sidebar header, so the plugin's own rule that hides the nav
+         behind a results list (`.search … ~ *`) no longer reaches the nav. */
+    .sidebar .search {
+      margin: 0 12px 12px;
+    }
+    .sidebar .search input {
+      height: 36px;
+      padding-block: 0;
+      padding-left: 34px;
+      border-radius: 8px;
+      transition: border-color 0.15s ease;
+    }
+    .sidebar .search input::placeholder {
+      color: var(--search-placeholder-color);
+      opacity: 1;
+    }
+    .sidebar .search input:focus {
+      outline: none;
+      border-color: var(--sidebar-link-color-active);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sidebar-link-color-active) 30%, transparent);
+    }
+    .sidebar .search .input-wrap::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%);
+      background-color: var(--search-icon-color);
+      -webkit-mask: var(--icon-search) center / contain no-repeat;
+              mask: var(--icon-search) center / contain no-repeat;
+      pointer-events: none;
+    }
+    /* The plugin's hints name the shortcuts the config turns off. */
+    .search .kbd-group {
+      display: none;
+    }
+    .sidebar:has(.search .results-panel:not(:empty)) .sidebar-nav {
+      display: none;
+    }
+    /* The header stops at its content; with results in it, it takes the
+       nav's place and scrolls. */
+    .sidebar:has(.search .results-panel:not(:empty)) .sidebar-header {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .search .matching-post {
+      border-bottom-color: var(--search-border-color);
+    }
+    .search .matching-post .content,
+    .search .results-status {
+      color: var(--color-text);
+    }
+
+    /* masthead:block alerts */
+    /* ── Alerts ──────────────────────────────────────────────
+         docsify renders `> [!NOTE]` … `> [!CAUTION]` as `.callout.<type>`,
+         and `?>` / `!>` as `.callout.tip` / `.callout.important`. The
+         callouts plugin adds each one's title. One color per type draws
+         the rule, the title, and the title's icon. A site's own type sets
+         both in a block of its own; until it does, its title gets the
+         text color and a plain ring rather than a solid square. */
+    .markdown-section .callout.note      { --alert-color: var(--alert-note-color); }
+    .markdown-section .callout.tip       { --alert-color: var(--alert-tip-color); }
+    .markdown-section .callout.important { --alert-color: var(--alert-important-color); }
+    .markdown-section .callout.warning   { --alert-color: var(--alert-warning-color); }
+    .markdown-section .callout.caution   { --alert-color: var(--alert-caution-color); }
+    .markdown-section .callout {
+      --callout-bg: transparent;
+      --callout-border-color: var(--border-color);
+      --callout-border-width: 1px 1px 1px 4px;
+      --callout-padding: 0.75em 1em;
+      --callout-charm-content: none;
+      --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+      border-left-color: var(--alert-color, var(--blockquote-border-color));
+    }
+    .markdown-section .callout-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      margin: 0 0 0.25em;
+      color: var(--alert-color, var(--color-text));
+      font-weight: 600;
+    }
+    .markdown-section .callout-title::before {
+      content: '';
+      flex: none;
+      width: 1em;
+      height: 1em;
+      background-color: currentColor;
+      -webkit-mask: var(--callout-icon) center / contain no-repeat;
+              mask: var(--callout-icon) center / contain no-repeat;
+    }
+    .markdown-section .callout.note      { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='16' x2='12' y2='12'/%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'/%3E%3C/svg%3E"); }
+    .markdown-section .callout.tip       { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E"); }
+    .markdown-section .callout.important { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cline x1='12' y1='7' x2='12' y2='11'/%3E%3Cline x1='12' y1='14' x2='12.01' y2='14'/%3E%3C/svg%3E"); }
+    .markdown-section .callout.warning   { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cline x1='12' y1='9' x2='12' y2='13'/%3E%3Cline x1='12' y1='17' x2='12.01' y2='17'/%3E%3C/svg%3E"); }
+    .markdown-section .callout.caution   { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2'/%3E%3Cline x1='12' y1='8' x2='12' y2='12'/%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'/%3E%3C/svg%3E"); }
+
+    /* masthead:block resize-handle */
+    /* ── Sidebar resize handle ─────────────────────────────
+         4px strip at the right edge, transparent until hover.
+         Narrow enough that the nav's scrollbar (≥7px on every
+         major OS) still has clickable area to its left. Do NOT
+         straddle the boundary with `right: -3px`; that approach
+         requires `overflow: visible` on .sidebar and introduces
+         layout-shift bugs when the viewport resizes. */
+    .sidebar-resize-handle {
+      position: absolute;
+      top: 0; right: 0;
+      width: 4px; height: 100%;
+      cursor: col-resize;
+      background: transparent;
+      z-index: 20;
+    }
+    .sidebar-resize-handle:hover,
+    .sidebar-resize-handle.dragging {
+      background: var(--resize-handle-color, var(--sidebar-link-color-active));
+    }
+
+    /* masthead:block theme-toggle */
+    /* ── Theme toggle pill (injected into sidebar header) ──
+         `margin-left: auto` puts it at the right of the flex row
+         regardless of how wide the app-name is; `flex: none` keeps
+         it from collapsing. */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      position: relative;
+      background: var(--toggle-bg);
+      border: none;
+      border-radius: 20px;
+      padding: 3px;
+      margin-left: auto;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease;
+    }
+    .theme-toggle:hover {
+      background: var(--toggle-bg-hover);
+    }
+    .theme-toggle-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      z-index: 1;
+      position: relative;
+      color: var(--toggle-inactive-color);
+      transition: color 0.35s ease;
+    }
+    .theme-toggle-option svg {
+      width: 14px;
+      height: 14px;
+    }
+    .theme-toggle-indicator {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--toggle-indicator);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      left: 3px;
+      top: 3px;
+    }
+    [data-theme="light"] .theme-toggle-indicator {
+      transform: translateX(0);
+    }
+    [data-theme="light"] .theme-toggle-sun {
+      color: var(--toggle-active-color);
+    }
+    [data-theme="dark"] .theme-toggle-indicator {
+      transform: translateX(26px);
+    }
+    [data-theme="dark"] .theme-toggle-moon {
+      color: var(--toggle-active-color);
+    }
+
+    /* masthead:block sidebar-layout */
+    /* ── Sidebar layout ──────────────────────────────────────
+         Canonical working pattern. Do NOT deviate from these rules
+         without reading the commentary below — every one of them
+         exists to fix a specific bug that has bitten us before.
+           - `overflow: hidden` on the sidebar (NOT `visible`, and not
+             the theme's own `overflow-y: scroll`) with a
+             `box-shadow: inset -1px 0 0` for the right border. A
+             real `border-right` consumes layout width and offsets
+             the scrollbar inward; a pseudo-element accent combined
+             with `overflow: visible` makes the resize handle hard
+             to hit. Box-shadow is the only approach that gets both.
+           - Only the nav scrolls, so the header (name, toggle,
+             search) stays put while it does.
+           - The nav's scrollbar sits flush at the sidebar's edge;
+             the resize handle at `right: 0; width: 4px` overlays
+             only the outer 4px, leaving most of the scrollbar track
+             clickable.
+           - Header row is `display: flex`; the app-name flexes
+             (`flex: 1; min-width: 0`) and the toggle pill lands on
+             the right via `margin-left: auto` on the pill itself
+             (not from the parent's layout). This lets the pill
+             survive if the app-name is wrapped in extra nodes. */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden !important;
+      border-right: 0;
+      box-shadow: inset -1px 0 0 var(--sidebar-border-color);
+    }
+    .sidebar .app-name { display: none; }
+
+    .sidebar-header {
+      flex: none;
+      border-bottom: 1px solid var(--search-border-color);
+    }
+    /* The icon's left edge shares the 16px gutter with the nav links; the
+       toggle's right edge shares the search field's. The name wraps at its
+       spaces beside the icon; a word too wide for the column ellipsizes
+       rather than splitting mid-word at the narrow end of the resize range. */
+    .sidebar-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 12px 14px 16px;
+    }
+    .sidebar .sidebar-header-row .app-name-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--sidebar-name-color);
+      font-family: var(--sidebar-name-font-family);
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      flex: 1;
+      min-width: 0;
+    }
+    .sidebar-header-row .app-name-icon {
+      flex: none;
+      width: 32px;
+      height: 32px;
+    }
+    .sidebar-header-row .app-name-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar > .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      padding: 8px 0;
+    }
+    /* Long monospace nav labels wrap inside the sidebar rather than
+       forcing a horizontal scrollbar. */
+    .sidebar-nav a code,
+    .sidebar-nav a {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* masthead:block sidebar-nav */
+    /* ── Sidebar nav ─────────────────────────────────────────
+         A flat nav has no real nesting, so the theme's per-level indent
+         goes and every link — page and external alike — and every
+         `**Section**` label takes the same 16px inset. docsify renders a
+         `**Section**` with entries under it as a group, `li.group`, whose
+         title is a `<p>`; a label is small capitals over a rule. */
+    .sidebar-nav > *,
+    .sidebar-nav > ul > *,
+    .sidebar-nav li > p.group-title {
+      margin-inline: 0;
+    }
+    .sidebar-nav ul ul { padding-left: 0; }
+    .sidebar-nav li a {
+      padding: 4px 12px 4px 16px;
+      transition: color 0.2s ease;
+    }
+    .sidebar-nav li > :is(p, strong) {
+      padding: 0 12px 0 16px;
+    }
+    .sidebar-nav li.group {
+      margin-top: 16px;
+    }
+    .sidebar-nav li.group > p {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--sidebar-border-color);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    /* A linked section heading, `**[Section](/path)**`. The heading already
+       carries the gutter, so the link inside it takes no padding. It keeps
+       the label's look and takes the link colors on hover and when its page
+       is open. */
+    .sidebar-nav li > :is(p, strong) a {
+      display: inline;
+      padding: 0;
+      color: inherit;
+    }
+    .sidebar-nav li > :is(p, strong) a:hover,
+    .sidebar-nav li.active > :is(p, strong) a,
+    .sidebar-nav li > :is(p, strong) a[aria-current] {
+      color: var(--sidebar-link-color-active);
+    }
+    /* With no items under it, a linked heading is a page link, not a
+       section: it keeps the space above that sets it apart from the
+       section before it. */
+    .sidebar-nav li:not(.group) > strong {
+      display: block;
+      margin-top: 16px;
+      padding-block: 4px;
+    }
+
+    /* masthead:block misc-layout */
+    /* ── Misc layout ───────────────────────────────────────── */
+    /* On a wide screen the sidebar always shows, so the theme's show/hide
+       strip at its edge goes. */
+    @media screen and (min-width: 768px) {
+      .sidebar-toggle { display: none; }
+    }
+    /* masthead:block page-toc-style */
+    /* ── Page contents rail ────────────────────────────────
+         The current page's headings in a column beside the content, on
+         screens wide enough for a third column. The pageToc plugin builds
+         it. Below 1280px the column would squeeze the content, so the rail
+         stays hidden there, and in print. The top padding clears the
+         80px source-link corner. A row never wraps: the plugin widens the
+         rail to its widest row, from --page-toc-width up to
+         --page-toc-max-width, and a row wider still ends in an ellipsis. */
+    :root {
+      --page-toc-width:                    220px;
+      --page-toc-max-width:                320px;
+      --page-toc-link-color:               var(--sidebar-link-color);
+      --page-toc-link-color--active:       var(--sidebar-link-color-active);
+      /* Darkened in light mode: plain alucard-comment is 4.4:1 on the page. */
+      --page-toc-title-color:              light-dark(color-mix(in srgb, var(--alucard-comment) 80%, black), color-mix(in srgb, var(--dracula-comment) 50%, white));
+      --page-toc-border-color:             var(--search-border-color);
+    }
+    .page-toc { display: none; }
+    @media screen and (min-width: 1280px) {
+      /* main > : search results carry a .content of their own. */
+      body.has-page-toc main > .content { padding-right: var(--page-toc-width); }
+      .page-toc {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: var(--page-toc-width);
+        overflow-y: auto;
+        padding: 88px 12px 24px 0;
+        box-shadow: inset 1px 0 0 var(--page-toc-border-color);
+        font-size: 0.85rem;
+        line-height: 1.35;
+      }
+    }
+    .page-toc-title {
+      margin: 0 0 8px;
+      padding-left: 16px;
+      color: var(--page-toc-title-color);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    /* Rows indent by nesting depth (--depth, set per row), and the active
+       row's left border sits on the rail's own edge. */
+    .page-toc a {
+      display: block;
+      padding: 3px 0 3px calc(14px + var(--depth, 0) * 12px);
+      border-left: 2px solid transparent;
+      color: var(--page-toc-link-color);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s ease;
+    }
+    .page-toc a:hover {
+      color: var(--page-toc-link-color--active);
+    }
+    .page-toc a.active {
+      color: var(--page-toc-link-color--active);
+      border-left-color: var(--page-toc-link-color--active);
+      font-weight: 500;
+    }
+    /* masthead:block host-corner */
+  </style>
+  <!-- masthead:block theme-script -->
+  <script>
+    // Theme: honor saved preference, then system preference, then dark
+    (function() {
+      var key = 'docsify-theme:' + location.pathname.replace(/\/+$/, '');
+      window.__themeKey = key;
+      var saved = localStorage.getItem(key);
+      var theme = saved
+        || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+    function getMermaidTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'light' ? 'default' : 'dark';
+    }
+    // Render the page's diagrams in the current theme. mermaid.run skips a
+    // diagram it has already drawn, so each one's source is kept on first
+    // render and put back before a re-render (a theme toggle).
+    function renderMermaid() {
+      if (typeof mermaid === 'undefined') return Promise.resolve();
+      document.querySelectorAll('.mermaid').forEach(function(el) {
+        if (!el.hasAttribute('data-processed')) el.dataset.source = el.innerHTML;
+        else if (el.dataset.source !== undefined) {
+          el.innerHTML = el.dataset.source;
+          el.removeAttribute('data-processed');
+        }
+      });
+      mermaid.initialize({ startOnLoad: false, theme: getMermaidTheme(), look: 'handDrawn' });
+      return mermaid.run({ querySelector: '.mermaid' });
+    }
+    function toggleTheme() {
+      var html = document.documentElement;
+      var current = html.getAttribute('data-theme');
+      var next = current === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem(window.__themeKey, next);
+      renderMermaid();
+    }
+  </script>
+</head>
+<body class="notranslate" translate="no">
+  <div id="app"></div>
+
+  <!-- masthead:block config -->
+  <script>
+    window.$docsify = {
+      name: 'media-goat',
+      // Hash-only nameLink preserves the pathname under Pages subpath hosting;
+      // path-anchored values ('/', '/<repo>/') break on at least one of local
+      // preview, Pages, or a site served under a shared loader.
+      nameLink: '#/',
+      repo: 'https://github.com/chris-peterson/media-goat',
+      // Resolve relative links against the current page, so one relative link
+      // works on the site, in a repo checkout, and on the forge's own render.
+      // Docsify's default (false) resolves them from the site root instead, so
+      // a sibling `[bedrock](bedrock)` on /projects/ silently routes to
+      // #/bedrock. Absolute site-root targets keep working either way.
+      relativePath: true,
+      loadSidebar: true,
+      // subMaxLevel 0 disables auto-extracting page headings as phantom
+      // sidebar children. Bump it only if the sidebar is meant to carry
+      // a page's heading tree (rare — usually the hand-curated sidebar
+      // is the whole nav).
+      subMaxLevel: 0,
+      auto2top: true,
+      // No keyboard shortcuts. docsify 5 binds a backslash to the sidebar, and its search
+      // binds / and Cmd/Ctrl+K; those keys belong to the browser and to the
+      // reader's extensions (find-in-page, a quick-find, a launcher).
+      keyBindings: false,
+      alias: {
+        '/.*/_sidebar.md': '/_sidebar.md'
+      },
+      search: {
+        placeholder: 'Search',
+        noData: 'No results',
+        // The plugin caches its index in the browser (IndexedDB) under this key
+        // for a day; bump the version when what gets indexed changes. Browser
+        // storage is per origin, which a Pages host shares across a group's
+        // sites and each site's previews, so the path keeps their indexes apart.
+        namespace: location.pathname + 'rendered-text-v1',
+        depth: 4
+      },
+      markdown: {
+        renderer: {
+          // marked hands a renderer the whole token, not (code, lang).
+          code: function(token) {
+            if (token.lang === 'mermaid') {
+              return '<div class="mermaid">' + token.text + '</div>';
+            }
+            return this.origin.code.apply(this, arguments);
+          }
+        }
+      },
+      plugins: [
+        // masthead:block chrome
+        function(hook) {
+          hook.ready(function() {
+            var sidebar = document.querySelector('.sidebar');
+            if (!sidebar) return;
+
+            // Inject theme toggle pill
+            var pill = document.createElement('div');
+            pill.className = 'theme-toggle';
+            pill.setAttribute('aria-label', 'Toggle theme');
+            pill.onclick = toggleTheme;
+            pill.innerHTML =
+              '<span class="theme-toggle-option theme-toggle-sun">' +
+                '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                  '<circle cx="12" cy="12" r="5"/>' +
+                  '<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>' +
+                '</svg>' +
+              '</span>' +
+              '<span class="theme-toggle-option theme-toggle-moon">' +
+                '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                  '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>' +
+                '</svg>' +
+              '</span>' +
+              '<span class="theme-toggle-indicator"></span>';
+
+            // Build header: [app-name] [pill] on one row, search below.
+            // `margin-left: auto` on the pill (set in CSS) handles the
+            // right-alignment.
+            var header = document.createElement('div');
+            header.className = 'sidebar-header';
+            var row = document.createElement('div');
+            row.className = 'sidebar-header-row';
+            var appName = sidebar.querySelector('.app-name-link');
+            if (appName) {
+              // The site's favicon doubles as the sidebar logo, so it has one source.
+              var nameText = document.createElement('span');
+              nameText.className = 'app-name-text';
+              nameText.textContent = appName.textContent;
+              var icon = document.createElement('img');
+              icon.className = 'app-name-icon';
+              icon.src = document.querySelector('link[rel="icon"]').getAttribute('href');
+              icon.alt = '';
+              appName.replaceChildren(icon, nameText);
+              row.appendChild(appName);
+            }
+            row.appendChild(pill);
+            header.appendChild(row);
+            var search = sidebar.querySelector('.search');
+            if (search) header.appendChild(search);
+            sidebar.insertBefore(header, sidebar.firstChild);
+
+            // Resize handle. Mouse events (not pointer events) — mouse is
+            // simpler and the touch audience for a docs sidebar is ~0.
+            // Disable the sidebar's CSS transition during drag so the width
+            // follows the cursor 1:1 (otherwise it visibly lags).
+            // Double-click to auto-fit the sidebar to its widest nav label.
+            var handle = document.createElement('div');
+            handle.className = 'sidebar-resize-handle';
+            handle.setAttribute('aria-label', 'Resize sidebar');
+            sidebar.appendChild(handle);
+
+            var WIDTH_KEY = 'docsify-sidebar-width';
+            var savedWidth = localStorage.getItem(WIDTH_KEY);
+            if (savedWidth) document.documentElement.style.setProperty('--sidebar-width', savedWidth);
+
+            handle.addEventListener('dblclick', function() {
+              var nav = sidebar.querySelector('.sidebar-nav');
+              if (!nav) return;
+              sidebar.style.width = 'min-content';
+              nav.style.whiteSpace = 'nowrap';
+              var fitWidth = sidebar.offsetWidth + 20;
+              sidebar.style.width = '';
+              nav.style.whiteSpace = '';
+              var w = Math.max(200, Math.min(fitWidth, window.innerWidth * 0.5));
+              document.documentElement.style.setProperty('--sidebar-width', w + 'px');
+              localStorage.setItem(WIDTH_KEY, w + 'px');
+            });
+
+            handle.addEventListener('mousedown', function(e) {
+              e.preventDefault();
+              handle.classList.add('dragging');
+              sidebar.style.transition = 'none';
+              document.body.style.cursor = 'col-resize';
+              document.body.style.userSelect = 'none';
+              function onMove(ev) {
+                var w = Math.max(200, Math.min(ev.clientX, window.innerWidth * 0.5));
+                document.documentElement.style.setProperty('--sidebar-width', w + 'px');
+              }
+              function onUp() {
+                handle.classList.remove('dragging');
+                sidebar.style.transition = '';
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                localStorage.setItem(WIDTH_KEY, document.documentElement.style.getPropertyValue('--sidebar-width'));
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+              }
+              document.addEventListener('mousemove', onMove);
+              document.addEventListener('mouseup', onUp);
+            });
+          });
+          hook.doneEach(renderMermaid);
+        },
+        // masthead:block callouts
+        // docsify renders `> [!NOTE]` … `> [!CAUTION]` as a `.callout.<type>`
+        // box (and `?>` / `!>` as a tip / important one) whose type shows only
+        // as an icon drawn in CSS, which a screen reader doesn't announce.
+        // Title each one in words, as GitHub does. docsify makes a box of any
+        // `> [!WORD]`; a site titles its own types with `calloutTitles` in
+        // window.$docsify (`{ deprecated: 'Deprecated' }`), read on every page
+        // so a shared loader can set it late.
+        function callouts(hook) {
+          var TITLES = { note: 'Note', tip: 'Tip', important: 'Important', warning: 'Warning', caution: 'Caution' };
+          hook.afterEach(function (html) {
+            var own = (window.$docsify && window.$docsify.calloutTitles) || {};
+            var titles = Object.assign({}, TITLES);
+            Object.keys(own).forEach(function (type) { titles[type.toLowerCase()] = own[type]; });
+            return html.replace(/<(?:div|p) class="callout (\w+)">/g, function (tag, type) {
+              return titles[type] ? tag + '<span class="callout-title">' + titles[type] + '</span>' : tag;
+            });
+          });
+        },
+        // masthead:block search-plain-text
+        // The search plugin indexes each block's raw markdown (token.text), so
+        // its results show link syntax, backticks, and tags, and a linked or HTML
+        // heading slugs to an id no heading has. Hand search a lexer whose
+        // tokens carry the text the page renders: the snippet is cut from plain
+        // text, and a heading's plain text slugs to the id docsify renders.
+        // Only search reads window.marked.lexer; pages render through the marked
+        // docsify captured at startup, so swapping window.marked leaves them be.
+        function searchPlainText(hook) {
+          hook.init(function () {
+            var marked = window.marked;
+            var lex = marked.lexer;
+            function text(html) {
+              return new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
+            }
+            // docsify slugs a heading's markdown source, trimming it before it
+            // strips the tags, so <img> Name gets the id "-name" where the plain
+            // text would slug to "name". These are its slugify rules without the
+            // per-page counter, which the index's own slugify still applies.
+            var SLUG_PUNCT = /[ -⁯⸀-⹿\\'!"#$%&()*+,./:;<=>?@[\]^`{|}~]/g;
+            function pageId(md) {
+              return md.trim().normalize('NFC')
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/️/g, '').replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
+                .replace(/[A-Z]+/g, function (s) { return s.toLowerCase(); })
+                .replace(/<[^>]+>/g, '').replace(SLUG_PUNCT, '')
+                .replace(/\s/g, '-').replace(/^(\d)/, '_$1');
+            }
+            function heading(md) {
+              // Inline only: the heading renderer advances docsify's slug
+              // counter, which would shift every indexed id to "<id>-1".
+              var plain = text(marked.parseInline(md));
+              var id = pageId(md);
+              // An author's own :id= stays in the text, where docsify and the plugin both read it.
+              if (/(^|\s):id=/.test(plain) || id === pageId(plain)) return plain;
+              // The plugin reads an option's value only up to the first character outside [\w%-].
+              if (/^[\w%-]+$/.test(id)) return plain + ' :id=' + id;
+              console.error('searchPlainText: search cannot link to the heading id "' + id + '"');
+              return plain;
+            }
+            // marked's own renderer, except that a heading nested in a blockquote
+            // or list renders as bare text: docsify's heading renderer would
+            // advance its slug counter and add the heading to the page's table
+            // of contents.
+            function block(md) {
+              var renderer = new marked.Renderer();
+              renderer.heading = function (token) { return '<p>' + this.parser.parseInline(token.tokens) + '</p>\n'; };
+              return marked.parse(md, { renderer: renderer });
+            }
+            function lexer(src, options) {
+              var tokens = lex(src, options);
+              tokens.forEach(function (token) {
+                if (token.type === 'heading') token.text = heading(token.text);
+                else if (token.type === 'code') token.text = token.lang === 'mermaid' ? '' : token.text;
+                else if (token.type !== 'space') token.text = text(block(token.raw));
+              });
+              return tokens;
+            }
+            window.marked = Object.assign(function () { return marked.apply(this, arguments); }, marked, { lexer: lexer });
+          });
+        },
+        // masthead:block svg-links
+        // docsify scrolls to a ?id= target only for a click it saw land on a
+        // link, and it reads the link's href as a string. An SVG link's href
+        // is an SVGAnimatedString, so docsify's check throws and the click
+        // never counts. A chart whose rows link to entries on the same page
+        // (an SVG timeline, say) would change the URL and stay put without this.
+        function svgLinks(hook) {
+          hook.mounted(function () {
+            document.addEventListener('click', function (e) {
+              var link = e.target.closest && e.target.closest('.markdown-section svg a');
+              if (!link || link.getAttribute('target')) return;
+              var m = /^#([^?]*)\?(?:[^#]*&)?id=([^&]+)/.exec(link.getAttribute('href') || '');
+              if (!m || location.hash.split('?')[0] !== '#' + m[1]) return;
+              var target = document.getElementById(decodeURIComponent(m[2]));
+              if (!target) return;
+              e.preventDefault();
+              location.hash = link.getAttribute('href');
+              var top = window.scrollY + target.getBoundingClientRect().top - (window.$docsify.topMargin || 0);
+              window.scrollTo({ top: top, behavior: 'smooth' });
+            });
+          });
+        },
+        // masthead:block deep-link-settle
+        // docsify measures a ?id= target once, before the mermaid diagrams and
+        // images above it reach their rendered size, so a deep link lands short
+        // by their combined height. Once they have, and docsify's own scroll
+        // animation has stopped, scroll to the target again.
+        function deepLinkSettle(hook) {
+          var MAX_FRAMES = 600;
+          // docsify's ?id= tween runs this long. scrollY can't say when it's
+          // done: it eases out, holding still for frames before its last
+          // write, and one aimed past the top or bottom writes a clamped
+          // value that never moves.
+          var DOCSIFY_SCROLL_MS = 500;
+          hook.doneEach(function () {
+            var match = /[?&]id=([^&]+)/.exec(location.hash);
+            if (!match) return;
+            var id = decodeURIComponent(match[1]);
+            var frames = 0, stillFrames = 0, lastY = -1, started = performance.now();
+            (function settle() {
+              if (++frames > MAX_FRAMES) return;
+              var target = document.getElementById(id);
+              var above = function (el) {
+                return target.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING;
+              };
+              var rendering = target && ([].some.call(document.querySelectorAll('.markdown-section .mermaid'), function (el) {
+                return above(el) && !el.querySelector('svg');
+              }) || [].some.call(document.querySelectorAll('.markdown-section img'), function (img) {
+                if (!above(img) || img.complete) return false;
+                // A lazy image far above the viewport (docsify's emoji) never
+                // loads on its own, so it would hold the correction until the cap.
+                img.loading = 'eager';
+                return true;
+              }));
+              stillFrames = window.scrollY === lastY ? stillFrames + 1 : 0;
+              lastY = window.scrollY;
+              var tweening = performance.now() - started < DOCSIFY_SCROLL_MS;
+              if (!target || rendering || tweening || stillFrames < 3) return requestAnimationFrame(settle);
+              var offset = target.getBoundingClientRect().top - (window.$docsify.topMargin || 0);
+              if (Math.abs(offset) > 2) window.scrollTo(0, window.scrollY + offset);
+            })();
+          });
+        },
+        // masthead:block mermaid-links
+        // docsify scrolls to a ?id= heading only for a click it counts as a
+        // link navigation, and it can't count one on an SVG link (see
+        // svg-links). A mermaid `click` link is an SVG <a>, so docsify takes
+        // the hash change for back or forward and leaves the page where it is.
+        // Replay the click on an HTML link so docsify sees a link navigation.
+        function mermaidLinks(hook) {
+          hook.mounted(function () {
+            document.addEventListener('click', function (e) {
+              var svgLink = e.target.closest('.mermaid a');
+              // A modified click or a link with a target keeps the browser's own handling.
+              if (!svgLink || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              var target = svgLink.getAttribute('target');
+              if (target && target !== '_self') return;
+              e.preventDefault();
+              var link = document.createElement('a');
+              link.href = svgLink.getAttribute('xlink:href') || svgLink.getAttribute('href');
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+            });
+          });
+        },
+        // masthead:block page-toc
+        // The page-contents rail: a row for each h2 to h4 on the page, linking
+        // to #/<route>?id=<id> so docsify scrolls to it as it does for any
+        // heading link. A row is labelled from a clone of its heading with
+        // injected tools removed, never from the heading's HTML: a heading
+        // whose text is a link would put that outbound link in the rail.
+        // Rows indent by nesting, not by tag level, so an h4 straight under an
+        // h2 sits one step in. The highlighted row is the last heading whose
+        // top has passed the top of the window. Rows don't wrap, so the rail
+        // takes the width of its widest row, between the stylesheet's
+        // --page-toc-width and --page-toc-max-width; a row cut short past that
+        // carries its full text as a title. `pageToc: false` in $docsify
+        // turns the rail off; a page that re-renders its headings dispatches
+        // `masthead:content-changed` on document to rebuild it.
+        function pageToc(hook) {
+          var MIN_ROWS = 2;
+          var rail = null, rows = [], scheduled = false;
+          function highlight() {
+            scheduled = false;
+            if (!rows.length) return;
+            var line = (window.$docsify.topMargin || 0) + 8;
+            var current = rows[0];
+            for (var i = 0; i < rows.length; i++) {
+              if (rows[i].heading.getBoundingClientRect().top > line + 1) break;
+              current = rows[i];
+            }
+            rows.forEach(function (row) { row.link.classList.toggle('active', row === current); });
+            // Keep the highlighted row in view inside the rail, never by scrolling the page.
+            var top = current.link.offsetTop, bottom = top + current.link.offsetHeight;
+            if (top < rail.scrollTop) rail.scrollTop = top - 8;
+            else if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight + 8;
+          }
+          function schedule() {
+            if (scheduled) return;
+            scheduled = true;
+            requestAnimationFrame(highlight);
+          }
+          // Measured, not set in CSS: content beside the fixed rail pads by its
+          // width, so the two have to agree on one number.
+          function fit() {
+            if (!rail) return;
+            document.body.style.removeProperty('--page-toc-width');
+            if (!rail.getClientRects().length) return;  // hidden below the breakpoint
+            var root = getComputedStyle(document.documentElement);
+            var min = parseFloat(root.getPropertyValue('--page-toc-width'));
+            var max = parseFloat(root.getPropertyValue('--page-toc-max-width'));
+            var over = 0;
+            rows.forEach(function (row) { over = Math.max(over, row.link.scrollWidth - row.link.clientWidth); });
+            var width = Math.min(max, Math.max(min, rail.offsetWidth + over + (over ? 1 : 0)));
+            if (width > min) document.body.style.setProperty('--page-toc-width', width + 'px');
+            rows.forEach(function (row) {
+              if (row.link.scrollWidth > row.link.clientWidth) row.link.title = row.link.textContent;
+              else row.link.removeAttribute('title');
+            });
+          }
+          function build() {
+            if (rail) rail.remove();
+            rail = null;
+            rows = [];
+            document.body.classList.remove('has-page-toc');
+            document.body.style.removeProperty('--page-toc-width');
+            if (window.$docsify.pageToc === false) return;
+            var route = location.hash.split('?')[0] || '#/';
+            var stack = [];
+            var entries = [];
+            document.querySelectorAll('.markdown-section h2[id], .markdown-section h3[id], .markdown-section h4[id]').forEach(function (heading) {
+              var label = heading.cloneNode(true);
+              label.querySelectorAll('button, svg, [aria-hidden="true"]').forEach(function (el) { el.remove(); });
+              var text = label.textContent.trim();
+              if (!text) return;
+              var level = Number(heading.tagName.charAt(1));
+              while (stack.length && stack[stack.length - 1] >= level) stack.pop();
+              entries.push({ heading: heading, text: text, depth: stack.length });
+              stack.push(level);
+            });
+            if (entries.length < MIN_ROWS) return;
+            rail = document.createElement('nav');
+            rail.className = 'page-toc';
+            rail.setAttribute('aria-label', 'On this page');
+            var title = document.createElement('p');
+            title.className = 'page-toc-title';
+            title.textContent = 'On this page';
+            rail.appendChild(title);
+            entries.forEach(function (entry) {
+              var link = document.createElement('a');
+              link.href = route + '?id=' + encodeURIComponent(entry.heading.id);
+              link.textContent = entry.text;
+              link.style.setProperty('--depth', entry.depth);
+              rail.appendChild(link);
+              rows.push({ heading: entry.heading, link: link });
+            });
+            document.body.appendChild(rail);
+            document.body.classList.add('has-page-toc');
+            fit();
+            if (document.fonts) document.fonts.ready.then(fit);
+            highlight();
+          }
+          hook.doneEach(build);
+          hook.mounted(function () {
+            window.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', function () { fit(); schedule(); });
+            document.addEventListener('masthead:content-changed', build);
+          });
+        }
+        // masthead:block config-close
+      ]
+    };
+  </script>
+
+  <!-- masthead:block scripts -->
+  <!-- Docsify core -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/docsify.min.js"></script>
+  <!-- Search (renders in sidebar by default) -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js"></script>
+  <!-- Copy button on every fenced code block -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@3"></script>
+  <!-- Prism languages — populated by masthead from detected languages -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,593 @@
+/* media-goat: a living room with the lights down. The focused pick's art lights
+   the whole room; everything else stays quiet so it can. */
+
+:root {
+  --ink: #17122b;        /* velvet */
+  --ink-raised: #221b3d;
+  --line: #3b3358;
+  --paper: #f1e9da;
+  --muted: #b9b1d2;
+  --warn: #ffb4a2;
+
+  --movie: #f2b33d;      /* marquee bulbs */
+  --tv: #59d0c0;         /* phosphor */
+  --music: #ee5c84;      /* record label */
+  --accent: var(--paper);
+
+  --display: "Avenir Next Condensed", "DIN Condensed", "Bahnschrift Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.4rem;
+
+  --gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  --page: clamp(1rem, 4vw, 3.5rem);
+  --bar-h: 4.25rem;
+  --radius-art: 4px;
+  --radius-ui: 999px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+body[data-media="movie"] { --accent: var(--movie); }
+body[data-media="tv"] { --accent: var(--tv); }
+body[data-media="music"] { --accent: var(--music); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* No elastic bounce: it would drag the page off the fixed art behind it. */
+html { background: var(--ink); color: var(--paper); font: 400 var(--step-0)/1.5 var(--text); overscroll-behavior: none; }
+body { margin: 0; min-height: 100vh; }
+button, input, select { font: inherit; color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ---- controls ------------------------------------------------------------- */
+
+button { cursor: pointer; background: none; border: 0; padding: 0.45em 1em; border-radius: var(--radius-ui); white-space: nowrap; }
+.cell, .pick, .results button { white-space: normal; }
+button.ghost { border: 1px solid color-mix(in oklab, var(--paper) 35%, transparent); background: color-mix(in oklab, var(--ink) 85%, transparent); }
+button.ghost:hover, button.ghost[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); color: var(--ink); font-weight: 600; }
+select, input {
+  background: color-mix(in oklab, var(--ink) 70%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45em 0.7em;
+}
+input::placeholder { color: var(--muted); }
+
+/* ---- the room's light (DISPLAY-01/04) -------------------------------------- */
+
+/* Clipped: the blurred cover is drawn larger than the window, and its overflow has no shade over it. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 90% at 75% 15%, color-mix(in oklab, var(--accent) 24%, var(--ink)), var(--ink) 65%); }
+.backdrop .layer { position: absolute; inset: 0 0 auto; height: 100vh; background-size: cover; background-position: center 25%; opacity: 0; transition: opacity 700ms var(--ease); }
+.backdrop .layer.on { opacity: 1; }
+.backdrop .layer.cover { filter: blur(48px) saturate(1.4); transform: scale(1.25); }
+/* Once the hero scrolls away, the lights come down so the shelves stay readable. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in oklab, var(--ink) 82%, transparent);
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+body.scrolled .backdrop::before { opacity: 1; }
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* Shade only where text sits: under the bar, and the hero's lower left. */
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 88%, transparent) 0, color-mix(in oklab, var(--ink) 55%, transparent) 4.5rem, transparent 9rem),
+    linear-gradient(to top, var(--ink) 0%, color-mix(in oklab, var(--ink) 90%, transparent) 42%, color-mix(in oklab, var(--ink) 35%, transparent) 68%, transparent 85%),
+    linear-gradient(to right, color-mix(in oklab, var(--ink) 92%, transparent) 0, color-mix(in oklab, var(--ink) 78%, transparent) 38%, transparent 68%);
+}
+
+/* ---- bar -------------------------------------------------------------------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+  min-height: var(--bar-h);
+  padding: 0.75rem var(--page);
+  transition: background 200ms var(--ease);
+}
+body.moved .bar { background: color-mix(in oklab, var(--ink) 88%, transparent); backdrop-filter: blur(14px); }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; font: 700 var(--step-1)/1 var(--display); letter-spacing: 0.02em; color: var(--paper); text-decoration: none; }
+.brand img { border-radius: 9px; transition: transform 240ms var(--ease); }
+.brand:hover img { transform: rotate(-8deg); }
+.now {
+  /* Takes leftover room only, so a long title can never wrap the bar. */
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font: 600 var(--step-1)/1 var(--display);
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40ch;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+body.scrolled[data-view="title"] .now { opacity: 1; }
+/* Sections read as a line of words, Movies | TV | Music; the current one is underlined in its color. */
+.tabs { display: flex; align-items: center; margin-left: 0.5rem; }
+.tabs button { padding: 0.35em 0.7em; border-radius: 0; color: var(--paper); text-shadow: 0 1px 8px var(--ink); text-decoration: underline 2px transparent; text-underline-offset: 0.45em; transition: text-decoration-color 160ms var(--ease); }
+.tabs button + button { border-left: 1px solid color-mix(in oklab, var(--paper) 30%, transparent); }
+.tabs button:hover { text-decoration-color: color-mix(in oklab, var(--accent) 60%, transparent); }
+.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 600; text-decoration-color: var(--accent); }
+.tabs button[data-view="movie"] { --accent: var(--movie); }
+.tabs button[data-view="tv"] { --accent: var(--tv); }
+.tabs button[data-view="music"] { --accent: var(--music); }
+/* PROFILE-03/06: people at the top right. Everyone selected shares one badge whose fill
+   blends their colors; the others wait beside it, outlined in theirs. */
+.people { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: flex-end; margin-left: auto; }
+.together { display: flex; align-items: center; border-radius: var(--radius-ui); box-shadow: 0 6px 18px -10px #000; }
+.together .person { padding: 0.35em 0.95em; border: 0; background: none; color: var(--ink); font-weight: 600; }
+.together.blended .person { padding-inline: 0.8em; }
+.together .person:hover { background: none; }
+.together.blended .person:hover { text-decoration: underline 2px; text-underline-offset: 0.3em; }
+.together .and { color: var(--ink); opacity: 0.6; font-weight: 600; }
+.person {
+  padding: 0.35em 0.95em;
+  border: 1px solid var(--who, var(--muted));
+  background: color-mix(in oklab, var(--ink) 85%, transparent);
+  color: var(--paper);
+}
+.person:not(.add)::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.45em; border-radius: 50%; background: var(--who); vertical-align: 0.08em; }
+.together .person::before { content: none; }
+.person:hover { background: color-mix(in oklab, var(--who, var(--paper)) 18%, var(--ink)); }
+/* Someone not selected: their name, and an & that blends them in. */
+.waiting { display: inline-flex; align-items: stretch; border: 1px solid var(--who); border-radius: var(--radius-ui); background: color-mix(in oklab, var(--ink) 85%, transparent); }
+.waiting .person { border: 0; background: none; padding-right: 0.6em; }
+.waiting .join { padding: 0 0.7em 0 0.6em; border-left: 1px solid color-mix(in oklab, var(--who) 55%, transparent); border-radius: 0 var(--radius-ui) var(--radius-ui) 0; color: var(--who); font-weight: 700; }
+.waiting .join:hover { background: var(--who); color: var(--ink); }
+.waiting .person:hover { background: color-mix(in oklab, var(--who) 18%, transparent); border-radius: var(--radius-ui) 0 0 var(--radius-ui); }
+.person.add { padding-inline: 0.7em; border-color: color-mix(in oklab, var(--paper) 35%, transparent); color: var(--muted); }
+
+/* BLEND-04: vibe chips toggle like the people badges, in the media's accent. */
+.vibes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip {
+  padding: 0.3em 0.9em;
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  background: color-mix(in oklab, var(--ink) 85%, transparent);
+  color: var(--paper);
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.vibe-section { padding: 0 0 var(--gap); }
+.vibe-section .shelf-row { grid-auto-columns: clamp(8rem, 10vw, 9.5rem); }
+body[data-media="music"] .vibe-section .shelf-row { grid-auto-columns: clamp(9rem, 11vw, 10.5rem); }
+body[data-media="music"] .vibe-section .pick .art { aspect-ratio: 1; }
+
+/* ---- hero ------------------------------------------------------------------- */
+
+.hero {
+  /* Sizes depend only on the window, and every text line has a reserved slot,
+     so changing the pick never changes the hero's height or moves its text.
+     A hero that resized with its title shifted the grid under the pointer. */
+  --year: clamp(3.5rem, min(13vw, 15vh), 10.5rem);
+  --title: clamp(2rem, min(6.2vw, 7.5vh), 5.25rem);
+  --meta-lines: 3.75rem; /* two lines of the caption */
+  --pad: clamp(1.5rem, 4vh, 2.75rem);
+  position: relative;
+  height: max(
+    calc(var(--hero-h, clamp(24rem, 64vh, 44rem)) - var(--bar-h)),
+    calc(var(--year) * 0.8 + var(--title) * 1.92 + var(--meta-lines) + 0.8rem + var(--pad) + 2rem)
+  );
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--page) var(--pad);
+}
+.hero-text {
+  display: grid;
+  grid-template-rows: calc(var(--year) * 0.8) calc(var(--title) * 1.92) var(--meta-lines);
+  row-gap: 0.4rem;
+  max-width: min(62rem, 100%);
+}
+.hero-year {
+  margin: 0;
+  white-space: nowrap;
+  font: 800 var(--year)/0.8 var(--display);
+  color: transparent;
+  -webkit-text-stroke: 2px var(--accent);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+.hero-title {
+  align-self: end;
+  margin: 0;
+  padding-bottom: 0.08em; /* room for descenders inside the clamp */
+  font: 700 var(--title)/0.92 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 30px color-mix(in oklab, var(--ink) 85%, transparent);
+}
+.hero-meta { margin: 0; max-width: 62ch; font-size: var(--step-1); line-height: 1.5; text-shadow: 0 1px 12px var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-meta a { color: var(--accent); }
+.hero-cover {
+  position: absolute;
+  right: var(--page);
+  bottom: clamp(1.5rem, 4vh, 2.75rem);
+  width: clamp(9rem, 21vw, 17rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-art);
+  box-shadow: 0 30px 60px -20px #000;
+}
+
+/* ---- profile home (PROFILE-04) -------------------------------------------- */
+
+main { padding: 0 var(--page) 3rem; }
+/* PROFILE-07: strips for the categories above, pinned under the bar in category order. */
+.dock { position: fixed; z-index: 4; top: var(--bar-h); left: 0; right: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--page); pointer-events: none; }
+.strip { pointer-events: auto; display: flex; align-items: center; gap: 0.75rem; height: 64px; padding: 0 0.25rem; background: color-mix(in oklab, var(--ink) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.strip[data-media="movie"] { --accent: var(--movie); }
+.strip[data-media="tv"] { --accent: var(--tv); }
+.strip[data-media="music"] { --accent: var(--music); }
+.strip-name { flex: 0 0 5.5rem; padding: 0.2em 0; text-align: left; font: 700 var(--step-1)/1 var(--display); color: var(--accent); }
+.strip-row { display: flex; flex: 1; min-width: 0; gap: 0.4rem; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+.strip-pick { flex: none; padding: 0; border-radius: 3px; }
+.strip-art { display: block; width: 32px; height: 48px; border-radius: 3px; background: var(--ink-raised) center / cover; }
+.strip[data-media="music"] .strip-art { width: 44px; height: 44px; }
+.strip-pick:hover .strip-art, .strip-pick:focus-visible .strip-art { box-shadow: 0 0 0 2px var(--accent); }
+@media (max-width: 40rem) { .dock { display: none; } }
+
+/* PROFILE-04: one page, a section per category, each a wall of its GOATs, newest first. */
+.feed-group h2 { margin: 0 0 0.9rem; font: 700 var(--step-3)/1 var(--display); color: var(--accent); }
+.feed-group[data-media="movie"] { --accent: var(--movie); }
+.feed-group[data-media="tv"] { --accent: var(--tv); }
+.feed-group[data-media="music"] { --accent: var(--music); }
+.feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(8.5rem, 11vw, 10.5rem), 1fr)); gap: 1.5rem var(--gap); align-items: start; }
+.feed .pick[data-media="movie"] { --accent: var(--movie); }
+.feed .pick[data-media="tv"] { --accent: var(--tv); }
+.feed .pick[data-media="music"] { --accent: var(--music); }
+.feed .art-wrap { position: relative; display: block; }
+.feed .pick[data-media="music"] .art { aspect-ratio: 1; }
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vh, 3rem); }
+#matrix-view { min-width: 0; }
+.shelf-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(8.5rem, 12vw, 11rem);
+  gap: var(--gap);
+  overflow-x: auto;
+  /* Room on every side for a focused poster's ring and glow, which the scroll box would clip;
+     the negative margin keeps the posters aligned with the headings. */
+  margin-inline: -12px;
+  padding: 8px 12px 16px;
+  scroll-padding-inline: 12px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.pick { scroll-snap-align: start; display: grid; align-content: start; gap: 0.5rem; padding: 0; text-align: left; border-radius: 0; }
+.pick .art {
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-art);
+  background: var(--ink-raised) center / cover;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 8%, transparent);
+  transition: box-shadow 180ms var(--ease);
+}
+.pick .art.blank { display: grid; place-items: center; padding: 0.75rem; font: 700 var(--step-1)/1.05 var(--display); text-align: center; color: var(--muted); }
+.pick .t { font-weight: 600; line-height: 1.2; }
+.pick .why { display: block; color: var(--muted); font-size: var(--step--1); line-height: 1.3; }
+.pick.focused .art { box-shadow: 0 0 0 3px var(--accent), 0 18px 34px -14px color-mix(in oklab, var(--accent) 60%, transparent); }
+.pick:focus-visible { outline: none; }
+.pick .holders { margin-top: 0.3rem; }
+.home-empty { max-width: 36rem; }
+
+/* ---- title page (TITLE-01..04) ----------------------------------------------- */
+
+.title-link { color: inherit; font-weight: 600; text-decoration: none; }
+.title-link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.title-page .back { margin: -0.5rem 0 1.5rem; padding: 0.3em 0.9em; font-size: var(--step--1); }
+.title-body {
+  display: grid;
+  grid-template-columns: clamp(9rem, 16vw, 14rem) minmax(0, 1fr) minmax(20rem, 27rem);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.title-art { display: block; aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--ink-raised) center / cover; box-shadow: 0 24px 50px -24px #000; }
+body[data-media="music"] .title-art { aspect-ratio: 1; }
+.title-facts { max-width: 62ch; }
+.title-facts .tagline { margin: 0 0 0.75rem; font: 600 var(--step-1)/1.3 var(--display); color: var(--accent); }
+.title-facts .overview { margin: 0 0 1.25rem; font-size: 1.0625rem; line-height: 1.6; }
+.title-facts dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.25rem; margin: 0 0 1.25rem; }
+.title-facts dt { color: var(--muted); }
+.title-facts dd { margin: 0; }
+.title-facts .links a { color: var(--accent); margin-right: 0.75rem; }
+.title-side { display: grid; gap: 2rem; align-content: start; }
+.title-body.solo { grid-template-columns: minmax(0, 34rem); }
+/* An album has no poster column: its facts and tracks take the room. */
+.title-body.no-art { grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); }
+
+/* TITLE-01: a tracklist set like a record sleeve's back: number, title, time. */
+.tracks { margin: 0.25rem 0 1.5rem; max-width: 34rem; }
+.tracks h2 { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.5rem; font: 700 var(--step-2)/1.1 var(--display); }
+.tracks h2 .count { font: 400 var(--step--1)/1 var(--text); color: var(--muted); }
+.tracks h3 { margin: 1rem 0 0.3rem; font: 600 var(--step-0)/1 var(--display); color: var(--accent); letter-spacing: 0.02em; }
+.tracks ol { list-style: none; margin: 0; padding: 0; }
+.tracks li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent); }
+.tracks li:last-child { border-bottom: 0; }
+.tracks .n { font: 600 var(--step-0)/1 var(--display); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.tracks .len { color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.cell-stack { background: color-mix(in oklab, var(--ink) 80%, transparent); border-radius: 14px; padding: 0.9rem 0.9rem 1rem; }
+.cell-stack h2, .title-where h2 { margin: 0 0 0.75rem; font: 700 var(--step-2)/1.1 var(--display); }
+.cell-stack ol { list-style: none; margin: 0 0 0.75rem; padding: 0; counter-reset: rank; }
+.cell-stack li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 1.6rem 2.6rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.4rem;
+  border-radius: 8px;
+}
+.cell-stack li::before { content: counter(rank); font: 700 var(--step-1)/1 var(--display); color: var(--muted); text-align: right; }
+.cell-stack li:first-child::before { color: var(--accent); }
+.cell-stack li.here { background: color-mix(in oklab, var(--ink-raised) 92%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.cell-stack .thumb { aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .cell-stack .thumb { aspect-ratio: 1; }
+.cell-stack .sub { display: block; }
+.cell-stack .ops { display: flex; gap: 0.1rem; align-items: center; }
+.cell-stack .ops button { padding: 0.3em 0.5em; color: var(--muted); }
+.cell-stack .ops button:hover:not(:disabled) { color: var(--paper); }
+.cell-stack .ops button:disabled { opacity: 0.35; cursor: default; }
+/* Make GOAT: outlined in the accent, filled on hover. Scoped selectors beat the ops-button defaults without !important. */
+.cell-stack .ops .promote, .title-where .promote { font-size: var(--step--1); border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent); color: var(--paper); padding: 0.25em 0.7em; }
+.cell-stack .ops .promote:hover, .title-where .promote:hover { background: var(--accent); color: var(--ink); }
+.cell-stack .ops .crown-btn { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 50%; color: var(--accent); }
+.cell-stack .ops .crown-btn svg { width: 1.15rem; height: auto; }
+.cell-stack .ops .crown-btn:hover svg path { fill: currentColor; }
+.title-where li { display: flex; gap: 0.4rem; align-items: stretch; }
+.title-where li .where { flex: 1; }
+.title-where li .promote { align-self: center; }
+.title-where ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.where {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink-raised) 92%, transparent);
+  border: 1px solid transparent;
+}
+.where:hover { border-color: var(--accent); }
+.where .by { font-weight: 600; color: var(--who, var(--paper)); }
+.where.goat { border-color: color-mix(in oklab, var(--accent) 60%, transparent); }
+.where .goat-word { color: var(--accent); font-weight: 700; }
+@media (max-width: 60rem) {
+  .title-body { grid-template-columns: clamp(7rem, 30vw, 10rem) minmax(0, 1fr); }
+  .title-body.no-art { grid-template-columns: minmax(0, 1fr); }
+  .title-where { grid-column: 1 / -1; }
+}
+.home-empty p { color: var(--muted); }
+
+/* ---- matrix ---------------------------------------------------------------- */
+
+/* DISPLAY-03: a grid page opens on its heading and the grid, with no hero above. */
+body[data-hero="off"] .hero { display: none; }
+body[data-hero="off"] main { padding-top: clamp(1rem, 3vh, 2rem); }
+.grid-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--gap); margin-bottom: calc(var(--gap) * 1.25); }
+.grid-title { margin: 0; font: 700 clamp(2.2rem, 4.5vw, 3.4rem)/0.95 var(--display); letter-spacing: -0.01em; }
+.hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+
+.matrix {
+  --cols: 4;
+  display: grid;
+  grid-template-columns: 5rem repeat(var(--cols), minmax(10rem, 1fr));
+  gap: calc(var(--gap) * 0.75) var(--gap);
+  overflow-x: auto;
+  padding: 6px 4px 10px 0;
+}
+/* Not sticky: the grid scrolls sideways on narrow screens, which makes it the
+   sticky container, and the headings would then sit on top of the first row. */
+.col-head {
+  align-self: end;
+  padding: 0.5rem 0 0.35rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+  border-bottom: 1px solid var(--line);
+}
+.col-head:first-child { border-bottom: 0; }
+.row-head { font: 700 var(--step-3)/1 var(--display); color: var(--muted); letter-spacing: -0.01em; }
+/* A grid wider than the window scrolls sideways; its decade labels stay pinned on the left,
+   and an edge fades wherever more columns are hidden. */
+.row-head { position: sticky; left: 0; z-index: 1; align-self: stretch; display: flex; align-items: center; background: var(--ink); box-shadow: var(--gap) 0 0 var(--ink); }
+.matrix[data-more~="right"] { mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent); }
+.matrix[data-more~="left"] { mask-image: linear-gradient(to right, #000 0 5rem, transparent 5rem, #000 9rem, #000 calc(100% - 0.01px)); }
+.matrix[data-more="left right"] { mask-image: linear-gradient(to right, #000 0 5rem, transparent 5rem, #000 9rem, #000 calc(100% - 5rem), transparent); }
+
+/* DISPLAY-07: where the rows cross into a new century, say which. */
+.century {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.6rem 0 0.2rem;
+  color: var(--accent);
+  font: 700 var(--step-1)/1 var(--display);
+  letter-spacing: 0.08em;
+}
+/* Anchored left, beside the decade labels, so it stays in view when the grid scrolls sideways. */
+.century::before, .century::after { content: ""; height: 1px; background: color-mix(in oklab, var(--accent) 45%, transparent); }
+.century::before { flex: 0 0 2.5rem; }
+.century::after { flex: 1; }
+
+.cell {
+  position: relative;
+  display: grid;
+  /* The text column may shrink below its longest word, so a title can never push past the card. */
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  min-height: 6.4rem;
+  padding: 0.55rem;
+  container-type: inline-size;
+  text-align: left;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink-raised) 88%, transparent);
+  border: 1px solid transparent;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+/* The poster sets its own width; a narrow cell shrinks it and the title, rather than squeezing the words. */
+.cell .thumb { width: 3.6rem; aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .cell .thumb { width: 4.8rem; aspect-ratio: 1; }
+.cell .t { font-weight: 600; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+@container (max-width: 12rem) {
+  .cell .thumb { width: 2.3rem; }
+  body[data-media="music"] .cell .thumb { width: 2.8rem; }
+  .cell .t { font-size: 0.875rem; line-height: 1.15; }
+  .cell .y { font-size: 0.8rem; }
+}
+.cell .y { display: block; color: var(--muted); font-size: var(--step--1); }
+.cell .depth { position: absolute; left: 0.3rem; bottom: 0.3rem; padding: 0.05em 0.4em; border-radius: var(--radius-ui); background: var(--ink); color: var(--paper); font-size: 0.7rem; font-weight: 600; line-height: 1.4; }
+/* An empty cell is a quiet mark until you point at it. */
+.cell.empty { grid-template-columns: 1fr; place-items: center; background: transparent; color: #736c93; } /* 3.7:1 on ink: faint, but meets non-text contrast */
+.cell.empty .add-mark { font: 300 var(--step-2)/1 var(--display); transition: color 160ms var(--ease); }
+.cell.empty.focused { border: 1px dashed var(--accent); }
+.cell.empty.focused .add-mark { color: var(--accent); }
+.cell.focused { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: 0; background: color-mix(in oklab, var(--ink-raised) 96%, transparent); box-shadow: 0 12px 30px -12px color-mix(in oklab, var(--accent) 55%, transparent); }
+.cell:focus-visible { outline: none; }
+.holders { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
+/* A holder tag is in that person's color, the same as their badge. */
+.holder { font-size: 0.7rem; font-weight: 600; padding: 0.05em 0.5em; border-radius: var(--radius-ui); background: var(--who, var(--muted)); color: var(--ink); }
+
+.vibe-head { font: 700 var(--step-2)/1.1 var(--display); margin: 3rem 0 1rem; }
+.vibe-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--gap); }
+.vibe-list li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0.75rem; align-items: center; }
+.vibe-list .thumb { aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .vibe-list .thumb { aspect-ratio: 1; }
+
+/* ---- blend bar -------------------------------------------------------------- */
+
+.blend-bar p { margin: 0; color: var(--paper); flex-basis: 100%; }
+.blend-bar { display: flex; flex-wrap: wrap; gap: var(--gap) calc(var(--gap) * 2); align-items: center; padding: 0 0 var(--gap); }
+
+/* ---- dialogs ---------------------------------------------------------------- */
+
+dialog { color: var(--paper); background: var(--ink-raised); border: 1px solid var(--line); padding: 1.5rem; }
+dialog::backdrop { background: color-mix(in oklab, var(--ink) 55%, transparent); backdrop-filter: blur(3px); }
+dialog h2 { font: 700 var(--step-3)/1 var(--display); margin: 0 0 1rem; }
+dialog h3 { font-size: var(--step-0); color: var(--muted); font-weight: 500; margin: 1.5rem 0 0.5rem; }
+
+.panel { width: min(34rem, calc(100vw - 2rem)); max-height: min(44rem, calc(100vh - 2rem)); border-radius: 14px; overflow: auto; }
+.panel h2 { font-size: var(--step-2); padding-right: 4rem; }
+.panel[open] { animation: rise 180ms var(--ease); }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+.sheet { margin: 0 0 0 auto; height: 100vh; max-height: 100vh; width: min(34rem, 100vw); border-radius: 0; border-width: 0 0 0 1px; }
+.sheet[open] { animation: slide-in 220ms var(--ease); }
+@keyframes slide-in { from { transform: translateX(30px); opacity: 0; } }
+.sheet-close { position: absolute; top: 1rem; right: 1rem; }
+.sheet-close button { color: var(--muted); }
+
+.stack { list-style: none; padding: 0; margin: 0; counter-reset: rank; }
+.stack li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 2rem 3rem 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.stack li::before { content: counter(rank); font: 700 var(--step-2)/1 var(--display); color: var(--muted); text-align: right; }
+.stack li:first-child::before { color: var(--accent); }
+.stack .thumb { aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .stack .thumb { aspect-ratio: 1; }
+.stack .ops { display: flex; gap: 0.15rem; }
+.stack .ops button { padding: 0.3em 0.55em; color: var(--muted); }
+.stack .ops button:hover { color: var(--paper); }
+.stack .empty-stack { display: block; color: var(--muted); border: 0; }
+.stack .empty-stack::before { content: none; }
+.sub { color: var(--muted); font-size: var(--step--1); }
+
+.search { display: flex; gap: 0.5rem; }
+.add-options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; }
+.add-options .range { margin: 0; font-size: var(--step--1); color: var(--paper); }
+.add-options .range strong { color: var(--accent); font-weight: 600; }
+.add-options label { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: var(--step--1); }
+.toast { display: flex; align-items: center; gap: 1rem; }
+.toast button { padding: 0.2em 0.8em; border: 1px solid currentColor; font-weight: 600; }
+.search input { flex: 1; min-width: 0; }
+.results { list-style: none; padding: 0; margin: 0.75rem 0; max-height: 40vh; overflow: auto; }
+.results button { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.75rem; width: 100%; text-align: left; border-radius: 8px; padding: 0.4rem; align-items: center; }
+.results button:hover, .results button:focus-visible { background: var(--ink); }
+.results .thumb { aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .results .thumb { aspect-ratio: 1; }
+.note { color: var(--muted); font-size: var(--step--1); max-width: 60ch; }
+.warning { color: var(--warn); }
+details summary { cursor: pointer; color: var(--muted); margin-top: 0.5rem; }
+.manual { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+.manual label { display: grid; gap: 0.2rem; font-size: var(--step--1); color: var(--muted); }
+.manual button { justify-self: start; }
+
+.confirm { width: min(28rem, calc(100vw - 2rem)); border-radius: 14px; }
+.confirm h2 { font-size: var(--step-2); line-height: 1.15; }
+.confirm label { display: grid; gap: 0.3rem; color: var(--muted); font-size: var(--step--1); margin: 1rem 0; }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+
+.decades { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.decades label { border: 1px solid var(--line); border-radius: var(--radius-ui); padding: 0.25em 0.8em; cursor: pointer; }
+.decades label:has(input:checked) { border-color: var(--accent); color: var(--accent); }
+.decades input { position: absolute; opacity: 0; pointer-events: none; }
+.decades label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.criteria { list-style: none; padding: 0; margin: 0 0 1rem; }
+.criteria li { display: flex; gap: 0.3rem; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid var(--line); }
+.criteria li span { flex: 1; }
+.criteria button { padding: 0.25em 0.55em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips button { border: 1px dashed var(--line); color: var(--muted); }
+
+.toast {
+  position: fixed;
+  inset: auto auto 1.5rem 50%;
+  margin: 0;
+  border: 0;
+  translate: -50% 0;
+  z-index: 10;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-ui);
+  box-shadow: 0 10px 30px -10px #000;
+}
+.toast.error { background: var(--warn); }
+
+@media (max-width: 48rem) {
+  .now { display: none; }
+}
+@media (max-width: 40rem) {
+  .matrix { grid-template-columns: 3.5rem repeat(var(--cols), minmax(9rem, 1fr)); }
+  .cell { gap: 0.55rem; min-height: 5.4rem; }
+  .row-head { font-size: var(--step-2); }
+  .hero-cover { display: none; }
+}
+/* The GOAT moment: the crown and its confetti ride above everything, then go. */
+.celebrate { position: fixed; z-index: 30; width: 0; height: 0; pointer-events: none; }
+.crown { position: absolute; left: 0; top: 0; width: 40px; height: 30px; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.5)); }
+/* Hidden until its animation runs, so pieces waiting for the crown to land don't pile up on the poster. */
+.confetti { position: absolute; left: -3px; top: -6px; width: 7px; height: 12px; border-radius: 2px; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
