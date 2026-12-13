@@ -181,6 +181,15 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       return { results: await emby().discover(media, decade, { criterion: q.get('criterion') ?? '', q: q.get('q') ?? '' }) };
     }],
 
+    // EMBY-12/14: suggested titles for a matrix's empty cells, and suggested columns.
+    ['GET', /^\/api\/emby\/suggest$/, async (_m, _b, q) => {
+      const media = q.get('media');
+      model.assertMedia(media);
+      const decades = (q.get('decades') ?? '').split(',').map(Number).filter((d) => Number.isInteger(d) && d % 10 === 0);
+      const criteria = (q.get('criteria') ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+      return await emby().suggest(media, decades, criteria);
+    }],
+
     // EMBY-10
     ['GET', /^\/api\/emby\/genres$/, async (_m, _b, q) => {
       const media = q.get('media');

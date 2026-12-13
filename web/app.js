@@ -43,6 +43,9 @@ const state = {
   prevView: 'home',
   cellCtx: null, // { media, decade, criterion } the add panel adds to
   library: null, // EMBY-09: the Emby titles the add panel offers for its cell
+  suggestOn: localStorage.getItem('goat.suggest') !== 'off', // EMBY-16
+  suggest: null, // EMBY-12/14: { key, fill, columns } for the matrix showing
+  suggestLoading: null,
 };
 const media = () => (state.view === 'home' ? 'movie' : state.view === 'title' ? state.title?.media ?? 'movie' : state.view);
 
@@ -443,20 +446,37 @@ function axes() {
 function renderMatrix() {
   const grid = $('#matrix');
   const { decades, criteria } = axes();
-  grid.style.setProperty('--cols', Math.max(criteria.length, 1));
+  const ghosts = ghostPlan(decades, criteria);
+  grid.style.setProperty('--cols', Math.max(criteria.length + ghosts.columns.length, 1));
   const kids = [el('span', { class: 'col-head', 'aria-hidden': 'true' })];
-  for (const c of criteria) kids.push(el('span', { class: 'col-head', role: 'columnheader' }, c));
+  for (const c of criteria) {
+    const keep = decades.filter((d) => ghosts.cells.get(spotKey(d, c)));
+    kids.push(el('span', { class: 'col-head', role: 'columnheader' }, c,
+      keep.length > 1 ? el('button', { type: 'button', class: 'keep-all', onclick: () => keepColumn(c, keep.map((d) => [d, ghosts.cells.get(spotKey(d, c))])) }, `Keep ${keep.length}`) : null));
+  }
+  for (const s of ghosts.columns) {
+    const picks = decades.map((d) => [d, ghosts.cells.get(spotKey(d, s.criterion))]).filter(([, e]) => e);
+    kids.push(el('span', { class: 'col-head suggested', role: 'columnheader' },
+      el('span', { class: 'name' }, s.criterion),
+      el('span', { class: 'acts' },
+        el('button', { type: 'button', onclick: () => addCriterion(s.criterion) }, '+ Add'),
+        picks.length ? el('button', { type: 'button', onclick: () => addCriterion(s.criterion, picks) }, `+ Add with ${picks.length}`) : null)));
+  }
   decades.forEach((d, i) => {
     // DISPLAY-07: mark the turn of a century so '00s doesn't read as before '90s.
     if (i > 0 && century(d) !== century(decades[i - 1])) kids.push(el('div', { class: 'century', role: 'presentation' }, String(century(d))));
     kids.push(el('span', { class: 'row-head', role: 'rowheader', 'aria-label': decadeLong(d) }, decadeLabel(d)));
-    for (const c of criteria) kids.push(renderCell(d, c));
+    for (const c of criteria) kids.push(renderCell(d, c, ghosts.cells.get(spotKey(d, c))));
+    for (const s of ghosts.columns) kids.push(suggestedCell(d, s.criterion, ghosts.cells.get(spotKey(d, s.criterion))));
   });
   grid.replaceChildren(...kids);
   if (!decades.length || !criteria.length) {
     grid.append(el('p', { class: 'note', style: 'grid-column: 1 / -1' }, 'No rows or columns yet.'));
   }
   $('#edit-matrix').hidden = state.blendOn;
+  const canSuggest = Boolean(state.config?.providers.emby) && !state.blendOn;
+  $('#suggestions').hidden = !canSuggest;
+  $('#suggestions').setAttribute('aria-pressed', String(state.suggestOn));
   // EMBY-08: movies and music only, and never a blend.
   $('#emby-playlist').hidden = state.blendOn || !state.config?.providers.emby || !['movie', 'music'].includes(state.view);
   const who = state.blendOn ? andList(state.profiles.filter((p) => state.selected.includes(p.id)).map((p) => p.name)) : state.profile.name;
@@ -466,7 +486,7 @@ function renderMatrix() {
   requestAnimationFrame(markOverflow);
 }
 
-function renderCell(decade, criterion) {
+function renderCell(decade, criterion, ghost) {
   const attrs = { class: 'cell', role: 'gridcell', tabindex: '-1', dataset: { decade, criterion } };
   if (state.blendOn) {
     const [pick] = blendPicks(decade, criterion);
@@ -478,6 +498,7 @@ function renderCell(decade, criterion) {
   }
   const cell = cellOf(decade, criterion);
   const top = cell?.entries[0];
+  if (!top && ghost) return ghostCell(attrs, decade, criterion, ghost);
   if (!top) {
     return el('button', { ...attrs, class: 'cell empty', 'aria-label': `${criterion}, ${decadeLong(decade)}: empty, add a pick` },
       el('span', { class: 'add-mark', 'aria-hidden': 'true' }, '+'));
@@ -489,6 +510,130 @@ function renderCell(decade, criterion) {
     el('span', {}, el('span', { class: 't' }, top.title), el('span', { class: 'y' }, top.artist ?? yearText(top))),
     depth);
 }
+
+// ---- suggestions from the Emby library (EMBY-12..16) -------------------------------------
+
+const spotKey = (decade, criterion) => `${decade}|${criterion.toLocaleLowerCase()}`;
+const suggestKey = (decades, criteria) => [state.view, decades.join(','), criteria.join(',')].join('|');
+
+/** Fetch what the library suggests for the matrix showing, once per shape; renders again when it lands. */
+function loadSuggestions(decades, criteria) {
+  const key = suggestKey(decades, criteria);
+  if (state.suggest?.key === key || state.suggestLoading === key) return;
+  state.suggestLoading = key;
+  const view = state.view;
+  api('GET', `/api/emby/suggest?media=${view}&decades=${decades.join(',')}&criteria=${criteria.map(enc).join(',')}`)
+    .then((data) => { state.suggest = { key, ...data }; }, () => { state.suggest = { key, fill: {}, columns: [] }; })
+    .finally(() => {
+      if (state.suggestLoading === key) state.suggestLoading = null;
+      if (state.view === view && !state.blendOn) renderMatrix();
+    });
+}
+
+/**
+ * EMBY-12/14: which title each empty cell and each suggested column's cell
+ * shows. Each decade's row is read left to right, and a title already in the
+ * row, picked or suggested, is passed over for the next most played.
+ */
+function ghostPlan(decades, criteria) {
+  const none = { cells: new Map(), columns: [] };
+  if (!state.suggestOn || state.blendOn || !state.config?.providers.emby || !MEDIA.includes(state.view) || !decades.length) return none;
+  loadSuggestions(decades, criteria);
+  // While a new shape loads, the last one for this category stands in, so nothing flickers.
+  const s = state.suggest;
+  if (!s || !s.key.startsWith(`${state.view}|`)) return none;
+  const columns = s.columns.filter((col) => !criteria.some((c) => sameCrit(c, col.criterion)));
+  const cells = new Map();
+  for (const d of decades) {
+    const used = new Set(criteria.flatMap((c) => cellOf(d, c)?.entries ?? []).map(titleKey));
+    const choose = (list) => {
+      const e = (list ?? []).find((x) => !used.has(titleKey(x)));
+      if (e) used.add(titleKey(e));
+      return e;
+    };
+    for (const c of criteria) {
+      if (cellOf(d, c)?.entries.length) continue;
+      const fill = Object.entries(s.fill).find(([k]) => sameCrit(k, c))?.[1];
+      const e = choose(fill?.[d]);
+      if (e) cells.set(spotKey(d, c), e);
+    }
+    for (const col of columns) {
+      const e = choose(col.decades[d]?.top);
+      if (e) cells.set(spotKey(d, col.criterion), e);
+    }
+  }
+  return { cells, columns };
+}
+
+const playsText = (n) => (n ? `${n.toLocaleString()} ${n === 1 ? 'play' : 'plays'}` : '');
+const ghostSub = (e) => [e.artist ?? yearText(e), playsText(e.plays)].filter(Boolean).join(' · ');
+
+/** EMBY-12: an empty cell showing the library's suggestion; take it, or choose another. */
+function ghostCell(attrs, decade, criterion, e) {
+  return el('div', { ...attrs, class: 'cell empty ghost', 'aria-label': `${criterion}, ${decadeLong(decade)}: empty, suggested ${e.title}` },
+    el('button', { type: 'button', class: 'take', tabindex: '-1', 'aria-label': `Keep ${e.title}`, dataset: { act: 'take' } },
+      thumb(e),
+      el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e)))),
+    el('button', { type: 'button', class: 'other', tabindex: '-1', 'aria-label': 'Other titles', title: 'Other titles', dataset: { act: 'other' } }, '⋯'));
+}
+
+/** EMBY-14: a cell of a suggested column; it isn't part of the matrix until the column is added. */
+function suggestedCell(decade, criterion, e) {
+  if (!e) return el('div', { class: 'suggested-cell empty', 'aria-hidden': 'true' });
+  return el('div', { class: 'suggested-cell', role: 'gridcell', 'aria-label': `Suggested ${criterion}, ${decadeLong(decade)}: ${e.title}` },
+    thumb(e),
+    el('span', {}, el('span', { class: 't' }, e.title), el('span', { class: 'y' }, ghostSub(e))));
+}
+
+/** EMBY-13: a suggested title becomes the cell's GOAT. */
+async function takeGhost(decade, criterion) {
+  const { decades, criteria } = axes();
+  const e = ghostPlan(decades, criteria).cells.get(spotKey(decade, criterion));
+  if (!e) return openAdd({ media: state.view, decade, criterion });
+  state.cellCtx = { media: state.view, decade, criterion };
+  await add(await prepare(e), 1);
+}
+
+/** EMBY-13/15: take a column's suggestions in one go; Undo takes them all back out. */
+async function keepColumn(criterion, picks) {
+  const m = state.view;
+  const kept = [];
+  try {
+    for (const [d, e] of picks) {
+      state.cellCtx = { media: m, decade: d, criterion };
+      state.profile = await api('POST', cellUrlFor(m, d, criterion), { item: await prepare(e), rank: 1 });
+      kept.push(d);
+    }
+  } catch (err) {
+    toast(err.message, { error: true });
+  }
+  await refresh();
+  if (!kept.length) return;
+  toast(`Kept ${kept.length} in ${criterion}`, {
+    action: {
+      label: 'Undo',
+      run: () => mutate(async () => {
+        let p;
+        for (const d of kept) p = await api('DELETE', `${cellUrlFor(m, d, criterion)}/1`);
+        return p;
+      }, `Took ${kept.length} back out of ${criterion}`),
+    },
+  });
+}
+
+/** EMBY-15: a suggested column joins the matrix, keeping its suggestions when asked. */
+async function addCriterion(name, picks) {
+  const ok = await mutate(() => api('POST', `/api/profiles/${enc(state.profile.id)}/matrix/${state.view}/criteria`, { op: 'add', name }), picks ? null : `Added ${name}`);
+  if (!ok) return;
+  ensureFocus();
+  if (picks?.length) await keepColumn(name, picks);
+}
+
+$('#suggestions').addEventListener('click', () => {
+  state.suggestOn = !state.suggestOn;
+  localStorage.setItem('goat.suggest', state.suggestOn ? 'on' : 'off');
+  renderMatrix();
+});
 
 const cellButtons = () => [...document.querySelectorAll('#matrix .cell')];
 
@@ -545,7 +690,9 @@ grid.addEventListener('keydown', (ev) => {
   if (!state.focus || !decades.length) return;
   if (ev.key === 'Enter' || ev.key === ' ') {
     ev.preventDefault();
-    openCell(state.focus.decade, state.focus.criterion);
+    const { decade, criterion } = state.focus;
+    if (ev.target.closest?.('.cell')?.classList.contains('ghost')) takeGhost(decade, criterion);
+    else openCell(decade, criterion);
     return;
   }
   const mv = moves[ev.key];
@@ -564,8 +711,13 @@ grid.addEventListener('focusin', (ev) => {
 grid.addEventListener('click', (ev) => {
   const b = ev.target.closest('.cell');
   if (!b) return;
-  setFocus(Number(b.dataset.decade), b.dataset.criterion);
-  openCell(Number(b.dataset.decade), b.dataset.criterion);
+  const decade = Number(b.dataset.decade);
+  const { criterion } = b.dataset;
+  setFocus(decade, criterion);
+  const act = ev.target.closest('[data-act]')?.dataset.act;
+  if (act === 'take') return takeGhost(decade, criterion);
+  if (act === 'other') return openAdd({ media: state.view, decade, criterion });
+  openCell(decade, criterion);
 });
 
 // ---- opening a cell (TITLE-06, MATRIX-05..12) ---------------------------------------
@@ -629,7 +781,7 @@ function renderLibrary() {
   const q = norm(typed);
   const shown = state.library.filter((r) => !q || norm(`${r.title} ${r.artist ?? ''}`).includes(q)).slice(0, 60);
   $('#library-note').textContent = shown.length ? '' : typed ? `Nothing in Emby from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing in Emby from the ${decadeLong(decade)}.`;
-  $('#library-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: r.match ? criterion : undefined }, m)));
+  $('#library-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: [r.match && criterion, r.plays && `${r.plays} ${r.plays === 1 ? 'play' : 'plays'}`].filter(Boolean).join(', ') || undefined }, m)));
 }
 
 $('#search-q').addEventListener('input', renderLibrary);
@@ -701,6 +853,11 @@ $('#manual-form').addEventListener('submit', (ev) => {
 });
 
 async function pick(raw) {
+  await add(await prepare(raw), Number($('#add-rank').value));
+}
+
+/** An Emby or search result as an entry to store: no display-only fields, ids filled from TMDb. */
+async function prepare(raw) {
   const { media: m } = state.cellCtx;
   let item = { ...raw };
   delete item.overview;
@@ -708,11 +865,12 @@ async function pick(raw) {
   delete item.note;
   delete item.emby;
   delete item.match;
+  delete item.plays;
   // Fill IMDb id and airing span from TMDb before adding.
   if (item.tmdb && m !== 'music') {
     try { item = { ...item, ...stripEmpty(await api('GET', `/api/details?media=${m}&tmdb=${item.tmdb}`)) }; } catch { /* keep what search gave */ }
   }
-  await add(item, Number($('#add-rank').value));
+  return item;
 }
 
 const stripEmpty = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));

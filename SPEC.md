@@ -254,10 +254,25 @@ The system shall save a profile's playlist to the Emby user whose name matches t
 The system shall not offer playlists for TV matrices or for a blend.
 
 #### `EMBY-09`
-Where Emby is configured, the add panel shall list the library's items of the cell's category that fall in the cell's decade, those whose genres match the cell's criterion first, narrowed by the search text.
+Where Emby is configured, the add panel shall list the library's items of the cell's category that fall in the cell's decade, those whose genres match the cell's criterion first and, within that, those played most across all Emby users first, narrowed by the search text.
 
 #### `EMBY-10`
 Where Emby is configured, the matrix editor shall offer the library's genres for the matrix's category as criteria, most-held first, leaving out criteria the matrix already has.
 
 #### `EMBY-11`
 The system shall reach Emby only from the server, and shall never send the Emby API key to the page or write it to disk.
+
+#### `EMBY-12`
+Where Emby is configured and suggestions are on, an empty cell whose criterion names a library genre shall show the library's most-played title of that genre from the cell's decade, passing over titles already in that decade's row.
+
+#### `EMBY-13`
+When the user keeps a suggested title, the system shall add it as the cell's GOAT; keeping a column's suggestions adds each, and one undo takes them all back out.
+
+#### `EMBY-14`
+Where Emby is configured and suggestions are on, the matrix shall show suggested criteria as columns after its own: library genres it lacks with titles in all of its decades or all but one, those played most evenly across its decades first, each discounted by the titles it shares with the suggestions ahead of it.
+
+#### `EMBY-15`
+When the user adds a suggested criterion, the system shall add it to the matrix, with that column's suggested titles kept if the user asks.
+
+#### `EMBY-16`
+The user shall be able to turn suggestions off and on; the choice persists on that device.

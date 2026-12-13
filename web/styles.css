@@ -459,6 +459,34 @@ body[data-media="music"] .cell .thumb { width: 4.8rem; aspect-ratio: 1; }
 .cell.empty.focused .add-mark { color: var(--accent); }
 .cell.focused { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: 0; background: color-mix(in oklab, var(--ink-raised) 96%, transparent); box-shadow: 0 12px 30px -12px color-mix(in oklab, var(--accent) 55%, transparent); }
 .cell:focus-visible { outline: none; }
+
+/* EMBY-12/14: the library's suggestions, drawn as ghosts of picks. */
+.cell.ghost { display: block; padding: 0; border: 1px dashed color-mix(in oklab, var(--accent) 30%, transparent); background: transparent; color: var(--paper); }
+.cell.ghost .take { white-space: normal; container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: center; width: 100%; height: 100%; min-height: 6.4rem; padding: 0.55rem; text-align: left; border: 0; border-radius: inherit; background: transparent; color: inherit; opacity: 0.5; filter: saturate(0.4); transition: opacity 160ms var(--ease), filter 160ms var(--ease); }
+.cell.ghost:hover .take, .cell.ghost.focused .take { opacity: 1; filter: none; }
+.cell.ghost.focused { border-style: dashed; }
+.cell.ghost .other { position: absolute; top: 0.25rem; right: 0.25rem; padding: 0 0.45em; border: 0; border-radius: var(--radius-ui); background: var(--ink); color: var(--muted); line-height: 1.4; opacity: 0; transition: opacity 160ms var(--ease); }
+.cell.ghost:hover .other, .cell.ghost.focused .other { opacity: 1; }
+.cell.ghost .other:hover { color: var(--paper); }
+.cell.ghost .take::after { content: "Keep"; position: absolute; right: 0.4rem; bottom: 0.35rem; font-size: 0.7rem; font-weight: 600; color: var(--accent); opacity: 0; transition: opacity 160ms var(--ease); }
+.cell.ghost:hover .take::after, .cell.ghost.focused .take::after { opacity: 1; }
+
+.suggested-cell { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: center; min-height: 6.4rem; padding: 0.55rem; container-type: inline-size; border-radius: 10px; border: 1px dashed var(--line); opacity: 0.45; filter: saturate(0.3); }
+.suggested-cell.empty { border-color: transparent; }
+.suggested-cell .thumb { width: 3.6rem; aspect-ratio: 2 / 3; border-radius: var(--radius-art); background: var(--line) center / cover; }
+body[data-media="music"] .suggested-cell .thumb { width: 4.8rem; aspect-ratio: 1; }
+.suggested-cell .t { font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.suggested-cell .y { display: block; color: var(--muted); font-size: var(--step--1); }
+@container (max-width: 12rem) { .suggested-cell .thumb { width: 2.3rem; } .suggested-cell .t { font-size: 0.875rem; } }
+.matrix:has(.col-head.suggested:hover) .suggested-cell { opacity: 0.8; filter: none; }
+
+.col-head .keep-all { margin-left: 0.5rem; padding: 0.05em 0.55em; font-size: 0.75rem; border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); border-radius: var(--radius-ui); background: transparent; color: var(--accent); }
+.col-head .keep-all:hover { background: var(--accent); color: var(--ink); }
+.col-head.suggested { display: flex; flex-direction: column; gap: 0.3rem; border-bottom-style: dashed; color: var(--paper); }
+.col-head.suggested .name { font-weight: 600; }
+.col-head.suggested .acts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.col-head.suggested button { padding: 0.1em 0.6em; font-size: 0.75rem; border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); border-radius: var(--radius-ui); background: transparent; color: var(--accent); }
+.col-head.suggested button:hover { background: var(--accent); color: var(--ink); }
 .holders { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
 /* A holder tag is in that person's color, the same as their badge. */
 .holder { font-size: 0.7rem; font-weight: 600; padding: 0.05em 0.5em; border-radius: var(--radius-ui); background: var(--who, var(--muted)); color: var(--ink); }

@@ -7,8 +7,14 @@ With an [Emby](https://emby.media) server on your network, media-goat can:
 - **Save a playlist** of a profile's movie or album GOATs into that person's
   Emby account, from the Movies or Music grid.
 - **Show your library** in the add panel: what you own from that cell's
-  decade, titles in the criterion's genre first.
+  decade, titles in the criterion's genre first, then the most played.
+  Plays are everyone's on the server added together: a show counts its
+  episodes, an album its tracks.
 - **Suggest criteria** from your library's genres, under *Rows and columns*.
+- **Suggest picks** right in the grid, with **Suggestions** on: an empty cell
+  shows your most-played title for its criterion and decade (**Keep** takes
+  it, **⋯** opens the add panel), and suggested columns follow your own,
+  ready to add empty or with their titles.
 
 ## Get an API key
 

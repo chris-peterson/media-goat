@@ -18,7 +18,7 @@ const LIBRARY = [
 ];
 
 /** A fake Emby: answers the calls the provider makes and records each one. */
-function fakeEmby({ sessions = [], playlists = [], users = [{ Id: 'u-jack', Name: 'Jack' }, { Id: 'u-house', Name: 'House' }] } = {}) {
+function fakeEmby({ sessions = [], playlists = [], played = {}, users = [{ Id: 'u-jack', Name: 'Jack' }, { Id: 'u-house', Name: 'House' }] } = {}) {
   const calls = [];
   const state = { playlists: playlists.map((p) => ({ ...p, items: [...(p.items ?? [])] })), nextId: 1 };
   const fetchImpl = async (url, opts = {}) => {
@@ -41,6 +41,13 @@ function fakeEmby({ sessions = [], playlists = [], users = [{ Id: 'u-jack', Name
     if (/^\/Shows\/[^/]+\/Episodes$/.test(path)) return json({ Items: [{ Id: 'ep-1' }] });
     if (/^\/Users\/[^/]+\/Items$/.test(path)) {
       const owner = path.split('/')[2];
+      if (q.Filters === 'IsPlayed') {
+        // Like Emby 4.8+: a list leaves PlayCount at 0 unless asked for UserDataPlayCount.
+        const counted = q.Fields?.split(',').includes('UserDataPlayCount');
+        const mine = (played[owner] ?? []).map((i) => (counted ? i : { ...i, UserData: { ...i.UserData, PlayCount: 0 } }));
+        const start = Number(q.StartIndex ?? 0);
+        return json({ Items: mine.slice(start, start + Number(q.Limit ?? 100)), TotalRecordCount: mine.length });
+      }
       return json({ Items: state.playlists.filter((p) => p.owner === owner).map((p) => ({ Id: p.Id, Name: p.Name })) });
     }
     if (path === '/Playlists' && method === 'POST') {
@@ -222,6 +229,51 @@ test('EMBY-09: discovery keeps to the decade, criterion matches first, narrowed 
   assert.deepEqual((await e.discover('movie', 1980, { q: 'die' })).map((r) => r.title), ['Die Hard']);
   assert.deepEqual((await e.discover('tv', 1990, {})).map((r) => r.title), ['Cheers'], 'a show on the air in the decade');
   assert.deepEqual((await e.discover('music', 1980, { q: 'prince' })).map((r) => r.title), ['Purple Rain'], 'artist text counts');
+});
+
+test('EMBY-09: within criterion matches and the rest, the most played come first, every user\'s plays added', async () => {
+  const twin = { Id: 'm2b', Type: 'Movie', Name: 'Aliens', ProductionYear: 1986, Genres: ['Action'], ProviderIds: { Imdb: 'tt0090605' } };
+  const played = {
+    'u-jack': [
+      { Id: 'm2', Type: 'Movie', UserData: { PlayCount: 0, Played: true } },
+      { Id: 'ep1', Type: 'Episode', SeriesId: 's1', UserData: { PlayCount: 2, Played: true } },
+      { Id: 'ep2', Type: 'Episode', SeriesId: 's1', UserData: { Played: true } },
+    ],
+    'u-house': [
+      { Id: 'm2b', Type: 'Movie', UserData: { PlayCount: 1, Played: true } },
+      { Id: 'm1', Type: 'Movie', UserData: { PlayCount: 0, Played: true } },
+      { Id: 'a2-t1', Type: 'Audio', AlbumId: 'a2', UserData: { PlayCount: 3, Played: true } },
+    ],
+  };
+  const fake = fakeEmby({ played });
+  const base = fake.fetchImpl;
+  fake.fetchImpl = async (url, opts) => {
+    const u = new URL(url);
+    if (u.pathname === '/emby/Items' && !u.searchParams.get('ParentId')) return json({ Items: [...LIBRARY, twin], TotalRecordCount: LIBRARY.length + 1 });
+    return base(url, opts);
+  };
+  const e = emby(fake);
+  const eighties = await e.discover('movie', 1980, {});
+  assert.deepEqual(eighties.map((r) => [r.title, r.plays]), [['Aliens', 2], ['Die Hard', 1]], 'a copy\'s plays count for its title; played with no count is one play');
+  const action = await e.discover('movie', 1980, { criterion: 'sci-fi' });
+  assert.deepEqual(action.map((r) => r.title), ['Aliens', 'Die Hard']);
+  assert.deepEqual((await e.discover('tv', 1980, {})).map((r) => [r.title, r.plays]), [['Cheers', 3]], 'a show counts its episodes\' plays');
+  assert.deepEqual((await e.discover('music', 1980, {})).map((r) => [r.title, r.plays]), [['Purple Rain', 3]], 'an album counts its tracks\' plays');
+  assert.deepEqual((await e.discover('music', 1970, {})).map((r) => [r.title, r.plays]), [['Blue', 0]]);
+});
+
+test('EMBY-12/14: suggestions fill a criterion\'s decades by plays and offer genres the matrix lacks', async () => {
+  const played = { 'u-jack': [{ Id: 'm2', Type: 'Movie', UserData: { PlayCount: 4, Played: true } }, { Id: 'm1', Type: 'Movie', UserData: { PlayCount: 1, Played: true } }] };
+  const e = emby(fakeEmby({ played }));
+  const s = await e.suggest('movie', [1980, 2000], ['action', 'best car chase']);
+  assert.deepEqual(s.fill.action[1980].map((r) => [r.title, r.plays]), [['Aliens', 4], ['Die Hard', 1]], 'most played first');
+  assert.deepEqual(s.fill.action[2000], []);
+  assert.equal(s.fill['best car chase'], undefined, 'a criterion no genre names gets nothing');
+  const cols = s.columns.map((c) => c.criterion);
+  assert.ok(!cols.includes('action'), 'never a genre the matrix has');
+  assert.ok(cols.includes('comedy') && cols.includes('science fiction'), 'titles in all decades but one is enough');
+  assert.deepEqual(s.columns.find((c) => c.criterion === 'science fiction').decades[1980].top.map((r) => r.title), ['Aliens']);
+  assert.ok(!(await e.suggest('movie', [1980], [])).columns.some((c) => c.criterion === 'romance'), 'a single decade allows no gaps');
 });
 
 test('EMBY-09: criteria match genres spelled the Emby way', () => {

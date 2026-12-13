@@ -72,6 +72,16 @@ export function criterionMatches(criterion, genres) {
   return genres.some((g) => names.has(norm(g)));
 }
 
+// Library genres that are never a criterion worth suggesting.
+const NOT_CRITERIA = new Set(['audiobook', 'audiobooks', 'podcast', 'podcasts', 'spoken word', 'books spoken']);
+const SUGGESTIONS = 6;
+const PER_CELL = 5;
+
+const asResult = (e, plays) => {
+  const { media: _m, genres: _g, ...entry } = e;
+  return { source: 'emby', ...entry, plays };
+};
+
 export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, ttlMs = 5 * 60_000 }) {
   const base = String(url ?? '').replace(/\/+$/, '');
   const configured = Boolean(base && key);
@@ -99,27 +109,20 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
   function load() {
     if (library && now() - libraryAt < ttlMs) return Promise.resolve(library);
     loading ??= (async () => {
-      const raw = [];
-      for (let start = 0; ; start += PAGE) {
-        const page = await call('GET', '/Items', {
-          Recursive: 'true',
-          IncludeItemTypes: 'Movie,Series,MusicAlbum',
-          Fields: 'ProviderIds,Genres,ProductionYear,PremiereDate,EndDate,Status',
-          StartIndex: start,
-          Limit: PAGE,
-        });
-        const items = page?.Items ?? [];
-        raw.push(...items);
-        if (!items.length || raw.length >= (page.TotalRecordCount ?? 0)) break;
-      }
-      const next = { movie: { items: [], byKey: new Map() }, tv: { items: [], byKey: new Map() }, music: { items: [], byKey: new Map() } };
+      const raw = await all('/Items', {
+        Recursive: 'true',
+        IncludeItemTypes: 'Movie,Series,MusicAlbum',
+        Fields: 'ProviderIds,Genres,ProductionYear,PremiereDate,EndDate,Status',
+      });
+      const next = { movie: { items: [], byKey: new Map() }, tv: { items: [], byKey: new Map() }, music: { items: [], byKey: new Map() }, copyOf: new Map() };
       for (const r of raw) {
         const e = toEntry(r);
         if (!e) continue;
         const shelf = next[e.media];
         const keys = matchKeys(e.media, e);
         // A second copy (another version, or a file identified as the same title) is one title.
-        if (keys.some((k) => shelf.byKey.has(k))) continue;
+        const held = keys.find((k) => shelf.byKey.has(k));
+        if (held) { next.copyOf.set(e.emby, shelf.byKey.get(held).emby); continue; }
         shelf.items.push(e);
         for (const k of keys) shelf.byKey.set(k, e);
       }
@@ -128,6 +131,55 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
       return library;
     })().finally(() => { loading = null; });
     return loading;
+  }
+
+  /** Page through a listing to the end. */
+  async function all(path, params) {
+    const out = [];
+    for (let start = 0; ; start += PAGE) {
+      const page = await call('GET', path, { ...params, StartIndex: start, Limit: PAGE });
+      const items = page?.Items ?? [];
+      out.push(...items);
+      if (!items.length || out.length >= (page.TotalRecordCount ?? 0)) return out;
+    }
+  }
+
+  let plays = null;
+  let playsAt = 0;
+  let counting = null;
+
+  /**
+   * EMBY-09: plays per library item, every Emby user's added together: a
+   * movie's own, a show's episodes', an album's tracks'. Lists carry a play
+   * count only when asked for UserDataPlayCount; an item marked played with
+   * no count (marked by hand, say) still counts once.
+   */
+  function playCounts() {
+    if (plays && now() - playsAt < ttlMs) return Promise.resolve(plays);
+    counting ??= (async () => {
+      const lib = await load();
+      const next = new Map();
+      for (const u of (await call('GET', '/Users')) ?? []) {
+        if (!ITEM_ID.test(String(u.Id ?? ''))) continue;
+        const played = await all(`/Users/${u.Id}/Items`, {
+          Recursive: 'true',
+          IncludeItemTypes: 'Movie,Episode,Audio',
+          Filters: 'IsPlayed',
+          Fields: 'SeriesId,AlbumId,UserDataPlayCount',
+          EnableImages: 'false',
+        });
+        for (const i of played) {
+          const owner = i.Type === 'Episode' ? i.SeriesId : i.Type === 'Audio' ? i.AlbumId : i.Id;
+          if (!owner) continue;
+          const id = lib.copyOf.get(owner) ?? owner;
+          next.set(id, (next.get(id) ?? 0) + Math.max(Number(i.UserData?.PlayCount) || 0, 1));
+        }
+      }
+      plays = next;
+      playsAt = now();
+      return plays;
+    })().finally(() => { counting = null; });
+    return counting;
   }
 
   let serverId;
@@ -181,20 +233,71 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
 
     /**
      * EMBY-09 / MATRIX-14: library items in the decade, criterion matches
-     * first, narrowed by text. Items with no year are left out, since
-     * nothing says they belong to the decade.
+     * first, then most played, narrowed by text. Items with no year are left
+     * out, since nothing says they belong to the decade.
      */
     async discover(media, decade, { criterion, q } = {}) {
       const want = norm(q);
-      const found = (await load())[media].items
+      const [lib, counts] = await Promise.all([load(), playCounts()]);
+      const found = lib[media].items
         .filter((e) => (e.year ?? e['aired-from']) != null && inDecade(media, e, decade))
         .filter((e) => !want || norm(`${e.title} ${e.artist ?? ''}`).includes(want))
-        .map((e) => ({ e, hit: Boolean(criterion) && criterionMatches(criterion, e.genres) }));
-      found.sort((a, b) => Number(b.hit) - Number(a.hit) || a.e.title.localeCompare(b.e.title));
-      return found.map(({ e, hit }) => {
+        .map((e) => ({ e, hit: Boolean(criterion) && criterionMatches(criterion, e.genres), n: counts.get(e.emby) ?? 0 }));
+      found.sort((a, b) => Number(b.hit) - Number(a.hit) || b.n - a.n || a.e.title.localeCompare(b.e.title));
+      return found.map(({ e, hit, n }) => {
         const { media: _m, genres: _g, ...entry } = e;
-        return { source: 'emby', ...entry, ...(hit ? { match: true } : {}) };
+        return { source: 'emby', ...entry, plays: n, ...(hit ? { match: true } : {}) };
       });
+    },
+
+    /**
+     * EMBY-12/14: what the library suggests for a matrix. `fill`: for each of
+     * its criteria that names a library genre, each decade's most-played
+     * titles. `columns`: genres it lacks with titles in all its decades, or all
+     * but one, those played most evenly across them first, each discounted by
+     * the titles it shares with the ones ahead of it so the columns differ.
+     */
+    async suggest(media, decades, criteria = []) {
+      const [lib, counts] = await Promise.all([load(), playCounts()]);
+      const dated = lib[media].items.filter((e) => (e.year ?? e['aired-from']) != null);
+      const n = (e) => counts.get(e.emby) ?? 0;
+      const byPlays = (a, b) => n(b) - n(a) || a.title.localeCompare(b.title);
+      const stripe = (members) => Object.fromEntries(decades.map((d) => {
+        const here = members.filter((e) => inDecade(media, e, d)).sort(byPlays);
+        return [d, { count: here.length, plays: here.reduce((s, e) => s + n(e), 0), top: here.slice(0, PER_CELL).map((e) => asResult(e, n(e))) }];
+      }));
+
+      const fill = {};
+      for (const c of criteria) {
+        const members = dated.filter((e) => criterionMatches(c, e.genres));
+        if (members.length) fill[c] = Object.fromEntries(Object.entries(stripe(members)).map(([d, s]) => [d, s.top]));
+      }
+
+      const names = new Map();
+      for (const e of dated) for (const g of e.genres) {
+        const name = g.toLocaleLowerCase();
+        if (!NOT_CRITERIA.has(norm(name)) && !criteria.some((c) => criterionMatches(c, [g]))) names.set(name, true);
+      }
+      const pool = [...names.keys()].map((name) => {
+        const members = dated.filter((e) => criterionMatches(name, e.genres));
+        const decs = stripe(members);
+        const per = decades.map((d) => decs[d]);
+        const gaps = per.filter((s) => !s.count).length;
+        const score = per.reduce((s, x) => s + Math.log1p(x.plays), 0) + Math.min(...per.map((x) => Math.log1p(x.count))) - 3 * gaps;
+        return { criterion: name, decades: decs, gaps, score, ids: new Set(members.filter((e) => decades.some((d) => inDecade(media, e, d))).map((e) => e.emby)) };
+      }).filter((s) => decades.length && s.gaps <= Math.min(1, decades.length - 1));
+      const overlap = (a, b) => {
+        let k = 0;
+        for (const id of a.ids) if (b.ids.has(id)) k++;
+        return k / Math.max(1, Math.min(a.ids.size, b.ids.size));
+      };
+      const columns = [];
+      while (columns.length < SUGGESTIONS && pool.length) {
+        const value = (s) => s.score * (1 - 0.8 * Math.max(0, ...columns.map((c) => overlap(s, c))));
+        pool.sort((a, b) => value(b) - value(a) || a.criterion.localeCompare(b.criterion));
+        columns.push(pool.shift());
+      }
+      return { fill, columns: columns.map(({ criterion, decades: decs }) => ({ criterion, decades: decs })) };
     },
 
     /** EMBY-10: the library's genres for a category, most-held first, leaving out any these criteria already name. */
