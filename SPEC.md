@@ -276,3 +276,27 @@ When the user adds a suggested criterion, the system shall add it to the matrix,
 
 #### `EMBY-16`
 The user shall be able to turn suggestions off and on; the choice persists on that device.
+
+### `SUGGEST`
+Suggestions from TMDb
+
+#### `SUGGEST-01`
+Where TMDb is configured, the system shall match a movie or TV criterion to a TMDb genre by name, allowing the usual spellings ("sci-fi" for Science Fiction), or else to a TMDb keyword of the same name, less a leading "best" or "greatest".
+
+#### `SUGGEST-02`
+Where TMDb is configured and suggestions are on, an empty movie or TV cell whose criterion matches a TMDb genre or keyword shall show TMDb's most-voted title of it from the cell's decade, passing over titles already in that decade's row. A show is from the decade if it aired during it.
+
+#### `SUGGEST-03`
+Where Emby and TMDb both suggest a title for a cell, the system shall show Emby's.
+
+#### `SUGGEST-04`
+Where TMDb is configured and suggestions are on, the movie and TV matrices shall show TMDb genres they lack as suggested criteria, after any from Emby and up to six in all, ranked and discounted as EMBY-14 ranks Emby's, with votes in place of plays.
+
+#### `SUGGEST-05`
+The user shall be able to keep a TMDb suggestion, or a column of them, as EMBY-13 and EMBY-15 describe for Emby's.
+
+#### `SUGGEST-06`
+Where TMDb is configured, the add panel for a movie or TV cell shall list TMDb's most-voted titles from the cell's decade before anything is typed: those of the criterion's genre or keyword when it matches one, otherwise the decade's, narrowed by the search text.
+
+#### `SUGGEST-07`
+Where any provider can suggest for a category, the system shall offer the suggestions switch (EMBY-16), and the switch shall turn every provider's suggestions off and on together.

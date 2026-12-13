@@ -60,9 +60,26 @@ story of how each GOAT got there.
    panel opens; click outside it or press Escape to close it. **Add at** sets
    where the new pick goes: the bottom of the stack, or rank 1 to make it the
    GOAT.
-2. Search. Movies and shows come from TMDb, albums from MusicBrainz. With no
-   TMDb key, use **Enter it by hand**.
+2. Choose from the lists, or search. For a movie or show, **On TMDb** lists
+   the decade's best-known titles before you type anything: those of the
+   cell's criterion when it names a TMDb genre ("horror") or keyword ("best
+   heist"), and the whole decade otherwise. With [Emby](emby.md), **In Emby**
+   lists what you own. Typing narrows both lists; **Search** looks further,
+   with movies and shows from TMDb and albums from MusicBrainz. With no TMDb
+   key, use **Enter it by hand**.
 3. Pick a result. It goes straight in.
+
+### Suggestions
+
+With **Suggestions** on, an empty cell shows a likely pick as a faint ghost:
+**Keep** takes it, and **⋯** opens the panel to choose another. Suggested
+columns follow your own, ready to add empty or with their titles.
+
+Suggestions come from your [Emby](emby.md) library first, the most played
+titles, and from [TMDb](tmdb.md) for movies and TV where Emby has nothing,
+the most voted. A title from TMDb is marked **TMDb**. A ghost never repeats a
+title already in its row. Turn **Suggestions** off to hide them all; the
+choice sticks on that device.
 
 Changed your mind? The message that confirms the add has an **Undo** button,
 and **✕** removes a pick any time later. Every change stays in the cell's

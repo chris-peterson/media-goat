@@ -116,3 +116,8 @@ test('TITLE-05: about=0 answers from stored data without asking a provider', asy
   assert.deepEqual(body.about, {});
   assert.ok(body.appearances.length >= 2);
 });
+
+test('SUGGEST-02/06: TMDb suggestions say what is missing instead of failing quietly', async () => {
+  assert.equal((await api('GET', '/api/tmdb/suggest?media=movie&decades=1980&criteria=action')).status, 404, 'no key configured');
+  assert.equal((await api('GET', '/api/tmdb/browse?media=music&decade=1980')).status, 422, 'TMDb has no music');
+});

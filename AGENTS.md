@@ -50,6 +50,8 @@ yet"), and the layout carries the rest. Errors still say what went wrong.
 - `server/model.js`: the domain, as pure functions. Start here.
 - `server/kdl-codec.js`, `server/store.js`: KDL files on disk.
 - `server/blend.js`: the multi-profile view (Borda count).
+- `server/suggest.js`: what suggesting providers share: criterion-to-genre
+  matching and the ranking of suggested columns.
 - `server/providers/`: TMDb, MusicBrainz, and the disk cache.
 - `server/index.js`: the HTTP API and static files.
 - `web/`: the view, plain ES modules with no build step.

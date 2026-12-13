@@ -6,6 +6,9 @@
 // server's private URLs never land in the cache (EMBY-11).
 
 import { inDecade } from '../model.js';
+import { criterionMatches, norm, rankColumns } from '../suggest.js';
+
+export { criterionMatches };
 
 const PAGE = 500;
 const ADD_CHUNK = 50; // ids per playlist request, so a long album list stays a short URL
@@ -13,7 +16,6 @@ const MEDIA_OF = { Movie: 'movie', Series: 'tv', MusicAlbum: 'music' };
 const MEDIA_TYPE = { movie: 'Video', tv: 'Video', music: 'Audio' };
 const ITEM_ID = /^[A-Za-z0-9-]{1,64}$/;
 
-const norm = (s) => String(s ?? '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const yearOf = (date) => (date ? Number(String(date).slice(0, 4)) || undefined : undefined);
 
 export class EmbyError extends Error {
@@ -54,22 +56,6 @@ export function matchKeys(media, e) {
   const year = e.year ?? e['aired-from'];
   if (title && year) keys.push(media === 'music' ? `title:${title}|${norm(e.artist)}|${year}` : `title:${title}|${year}`);
   return keys;
-}
-
-// Starter criteria whose usual Emby genre is spelled differently.
-const GENRE_ALIASES = {
-  'sci fi': ['science fiction', 'sci fi fantasy', 'sci fi and fantasy'],
-  animated: ['animation'],
-  'hip hop': ['rap', 'hip hop rap'],
-  'singer songwriter': ['singer songwriter'],
-  'r b': ['rnb', 'r b soul'],
-};
-
-/** EMBY-09: does a criterion name one of these genres? */
-export function criterionMatches(criterion, genres) {
-  const c = norm(criterion);
-  const names = new Set([c, ...(GENRE_ALIASES[c] ?? [])]);
-  return genres.some((g) => names.has(norm(g)));
 }
 
 // Library genres that are never a criterion worth suggesting.
@@ -264,7 +250,7 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
       const byPlays = (a, b) => n(b) - n(a) || a.title.localeCompare(b.title);
       const stripe = (members) => Object.fromEntries(decades.map((d) => {
         const here = members.filter((e) => inDecade(media, e, d)).sort(byPlays);
-        return [d, { count: here.length, plays: here.reduce((s, e) => s + n(e), 0), top: here.slice(0, PER_CELL).map((e) => asResult(e, n(e))) }];
+        return [d, { count: here.length, weight: here.reduce((s, e) => s + n(e), 0), top: here.slice(0, PER_CELL).map((e) => asResult(e, n(e))) }];
       }));
 
       const fill = {};
@@ -278,25 +264,13 @@ export function createEmby({ url, key, user, fetchImpl = fetch, now = Date.now, 
         const name = g.toLocaleLowerCase();
         if (!NOT_CRITERIA.has(norm(name)) && !criteria.some((c) => criterionMatches(c, [g]))) names.set(name, true);
       }
-      const pool = [...names.keys()].map((name) => {
+      const candidates = [...names.keys()].map((name) => {
         const members = dated.filter((e) => criterionMatches(name, e.genres));
         const decs = stripe(members);
-        const per = decades.map((d) => decs[d]);
-        const gaps = per.filter((s) => !s.count).length;
-        const score = per.reduce((s, x) => s + Math.log1p(x.plays), 0) + Math.min(...per.map((x) => Math.log1p(x.count))) - 3 * gaps;
-        return { criterion: name, decades: decs, gaps, score, ids: new Set(members.filter((e) => decades.some((d) => inDecade(media, e, d))).map((e) => e.emby)) };
-      }).filter((s) => decades.length && s.gaps <= Math.min(1, decades.length - 1));
-      const overlap = (a, b) => {
-        let k = 0;
-        for (const id of a.ids) if (b.ids.has(id)) k++;
-        return k / Math.max(1, Math.min(a.ids.size, b.ids.size));
-      };
-      const columns = [];
-      while (columns.length < SUGGESTIONS && pool.length) {
-        const value = (s) => s.score * (1 - 0.8 * Math.max(0, ...columns.map((c) => overlap(s, c))));
-        pool.sort((a, b) => value(b) - value(a) || a.criterion.localeCompare(b.criterion));
-        columns.push(pool.shift());
-      }
+        const ids = new Set(members.filter((e) => decades.some((d) => inDecade(media, e, d))).map((e) => e.emby));
+        return { criterion: name, decades: decs, ids };
+      });
+      const columns = rankColumns(candidates, decades, SUGGESTIONS);
       return { fill, columns: columns.map(({ criterion, decades: decs }) => ({ criterion, decades: decs })) };
     },
 

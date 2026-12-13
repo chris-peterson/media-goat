@@ -1,8 +1,10 @@
 # Connect TMDb
 
 Movies and TV shows get their search, posters and backdrop art from
-[TMDb](https://www.themoviedb.org), which needs a free key. It's the only
-setup media-goat has: albums work without one.
+[TMDb](https://www.themoviedb.org), which needs a free key. With it, empty
+cells also suggest the decade's most-voted titles of their criterion, and the
+add panel lists them before you type (see Suggestions in
+[Using media-goat](using.md)). Albums work without a key.
 
 ## Get a key
 
@@ -31,6 +33,7 @@ the cache.
 |--------------|------------|
 | `TMDb: off` at startup | Check that `.env` sits beside the `justfile` and the line reads `TMDB_API_KEY=` with no spaces, then restart. |
 | "tmdb unreachable: TMDb 401" | TMDb rejected the key. Copy it again, whole. |
+| A criterion gets no suggestions | It names no TMDb genre, and TMDb has no keyword by that exact name with well-known titles. Superlatives depend on how TMDb's users tagged titles: "heist" finds plenty, "car chase" almost none. |
 
 Without a key you can still add movies and shows by typing a title and year
 (**Enter it by hand** in any cell); they just won't have art.

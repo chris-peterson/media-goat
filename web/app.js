@@ -43,8 +43,9 @@ const state = {
   prevView: 'home',
   cellCtx: null, // { media, decade, criterion } the add panel adds to
   library: null, // EMBY-09: the Emby titles the add panel offers for its cell
-  suggestOn: localStorage.getItem('goat.suggest') !== 'off', // EMBY-16
-  suggest: null, // EMBY-12/14: { key, fill, columns } for the matrix showing
+  browse: null, // SUGGEST-06: TMDb's titles the add panel offers for its cell
+  suggestOn: localStorage.getItem('goat.suggest') !== 'off', // EMBY-16, SUGGEST-07
+  suggest: null, // EMBY-12/14, SUGGEST-02/04: { key, emby, tmdb } for the matrix showing
   suggestLoading: null,
 };
 const media = () => (state.view === 'home' ? 'movie' : state.view === 'title' ? state.title?.media ?? 'movie' : state.view);
@@ -474,7 +475,7 @@ function renderMatrix() {
     grid.append(el('p', { class: 'note', style: 'grid-column: 1 / -1' }, 'No rows or columns yet.'));
   }
   $('#edit-matrix').hidden = state.blendOn;
-  const canSuggest = Boolean(state.config?.providers.emby) && !state.blendOn;
+  const canSuggest = suggestSources(state.view).length > 0 && !state.blendOn;
   $('#suggestions').hidden = !canSuggest;
   $('#suggestions').setAttribute('aria-pressed', String(state.suggestOn));
   // EMBY-08: movies and music only, and never a blend.
@@ -511,38 +512,75 @@ function renderCell(decade, criterion, ghost) {
     depth);
 }
 
-// ---- suggestions from the Emby library (EMBY-12..16) -------------------------------------
+// ---- suggestions from Emby and TMDb (EMBY-12..16, SUGGEST-01..07) -----------------------
 
 const spotKey = (decade, criterion) => `${decade}|${criterion.toLocaleLowerCase()}`;
 const suggestKey = (decades, criteria) => [state.view, decades.join(','), criteria.join(',')].join('|');
+const SUGGESTED_COLUMNS = 6;
 
-/** Fetch what the library suggests for the matrix showing, once per shape; renders again when it lands. */
+/** SUGGEST-03/07: who can suggest for a category, the library first. */
+function suggestSources(m) {
+  const p = state.config?.providers ?? {};
+  if (!MEDIA.includes(m)) return [];
+  return [p.emby && 'emby', p.tmdb && m !== 'music' && 'tmdb'].filter(Boolean);
+}
+
+let suggestRender = 0;
+/** One render for any number of sources landing in the same frame. */
+function renderSuggested(view) {
+  if (suggestRender) return;
+  suggestRender = requestAnimationFrame(() => {
+    suggestRender = 0;
+    if (state.view === view && !state.blendOn) renderMatrix();
+  });
+}
+
+/** Fetch what each source suggests for the matrix showing, once per shape; renders again as each lands. */
 function loadSuggestions(decades, criteria) {
   const key = suggestKey(decades, criteria);
   if (state.suggest?.key === key || state.suggestLoading === key) return;
   state.suggestLoading = key;
   const view = state.view;
-  api('GET', `/api/emby/suggest?media=${view}&decades=${decades.join(',')}&criteria=${criteria.map(enc).join(',')}`)
-    .then((data) => { state.suggest = { key, ...data }; }, () => { state.suggest = { key, fill: {}, columns: [] }; })
-    .finally(() => {
-      if (state.suggestLoading === key) state.suggestLoading = null;
-      if (state.view === view && !state.blendOn) renderMatrix();
-    });
+  const sources = suggestSources(view);
+  // The last shape's suggestions stand in until each source answers, so nothing flickers.
+  const prev = state.suggest?.key.startsWith(`${view}|`) ? state.suggest : {};
+  const next = { key, ...Object.fromEntries(sources.map((src) => [src, prev[src] ?? null])) };
+  state.suggest = next;
+  const query = `media=${view}&decades=${decades.join(',')}&criteria=${criteria.map(enc).join(',')}`;
+  Promise.all(sources.map((src) => api('GET', `/api/${src}/suggest?${query}`)
+    .then((data) => data, () => ({ fill: {}, columns: [] }))
+    .then((data) => {
+      if (state.suggest !== next) return;
+      next[src] = data;
+      renderSuggested(view);
+    }))).finally(() => { if (state.suggestLoading === key) state.suggestLoading = null; });
 }
 
 /**
- * EMBY-12/14: which title each empty cell and each suggested column's cell
- * shows. Each decade's row is read left to right, and a title already in the
- * row, picked or suggested, is passed over for the next most played.
+ * EMBY-12/14, SUGGEST-02..04: which title each empty cell and each suggested
+ * column's cell shows. Emby's titles come before TMDb's, and its columns
+ * before TMDb's. Each decade's row is read left to right, and a title already
+ * in the row, picked or suggested, is passed over for the next.
  */
 function ghostPlan(decades, criteria) {
   const none = { cells: new Map(), columns: [] };
-  if (!state.suggestOn || state.blendOn || !state.config?.providers.emby || !MEDIA.includes(state.view) || !decades.length) return none;
+  const sources = suggestSources(state.view);
+  if (!state.suggestOn || state.blendOn || !sources.length || !decades.length) return none;
   loadSuggestions(decades, criteria);
-  // While a new shape loads, the last one for this category stands in, so nothing flickers.
   const s = state.suggest;
   if (!s || !s.key.startsWith(`${state.view}|`)) return none;
-  const columns = s.columns.filter((col) => !criteria.some((c) => sameCrit(c, col.criterion)));
+  const answers = sources.map((src) => s[src]).filter(Boolean);
+  const listFor = (c, d) => answers.flatMap((a) => Object.entries(a.fill).find(([k]) => sameCrit(k, c))?.[1]?.[d] ?? []);
+  const columns = [];
+  for (const col of answers.flatMap((a) => a.columns)) {
+    if (criteria.some((c) => sameCrit(c, col.criterion))) continue;
+    const same = columns.find((x) => norm(x.criterion) === norm(col.criterion));
+    if (same) {
+      for (const [d, v] of Object.entries(col.decades)) same.decades[d] = { top: [...(same.decades[d]?.top ?? []), ...v.top] };
+    } else if (columns.length < SUGGESTED_COLUMNS) {
+      columns.push({ criterion: col.criterion, decades: Object.fromEntries(Object.entries(col.decades).map(([d, v]) => [d, { top: [...v.top] }])) });
+    }
+  }
   const cells = new Map();
   for (const d of decades) {
     const used = new Set(criteria.flatMap((c) => cellOf(d, c)?.entries ?? []).map(titleKey));
@@ -553,8 +591,7 @@ function ghostPlan(decades, criteria) {
     };
     for (const c of criteria) {
       if (cellOf(d, c)?.entries.length) continue;
-      const fill = Object.entries(s.fill).find(([k]) => sameCrit(k, c))?.[1];
-      const e = choose(fill?.[d]);
+      const e = choose(listFor(c, d));
       if (e) cells.set(spotKey(d, c), e);
     }
     for (const col of columns) {
@@ -566,7 +603,8 @@ function ghostPlan(decades, criteria) {
 }
 
 const playsText = (n) => (n ? `${n.toLocaleString()} ${n === 1 ? 'play' : 'plays'}` : '');
-const ghostSub = (e) => [e.artist ?? yearText(e), playsText(e.plays)].filter(Boolean).join(' · ');
+// SUGGEST-03: a title from TMDb says so; one from the library shows its plays.
+const ghostSub = (e) => [e.artist ?? yearText(e), e.source === 'tmdb' ? 'TMDb' : playsText(e.plays)].filter(Boolean).join(' · ');
 
 /** EMBY-12: an empty cell showing the library's suggestion; take it, or choose another. */
 function ghostCell(attrs, decade, criterion, e) {
@@ -753,8 +791,39 @@ function openAdd(ctx) {
   Object.assign(form.elements['aired-to'], { min: lo, max: 2100 });
   renderRankChoice();
   loadLibrary(ctx);
+  loadBrowse(ctx);
   $('#cell-dialog').showModal();
   $('#search-q').focus();
+}
+
+// SUGGEST-06: TMDb's most-voted titles from this decade, of the criterion when it names a genre or keyword.
+async function loadBrowse(ctx) {
+  state.browse = null;
+  const on = ctx.media !== 'music' && Boolean(state.config.providers.tmdb);
+  $('#browse').hidden = !on;
+  $('#browse-results').replaceChildren();
+  $('#browse-note').textContent = '';
+  if (!on) return;
+  try {
+    const { results } = await api('GET', `/api/tmdb/browse?media=${ctx.media}&decade=${ctx.decade}&criterion=${enc(ctx.criterion)}`);
+    if (state.cellCtx !== ctx) return;
+    state.browse = results;
+    renderBrowse();
+  } catch (err) {
+    if (state.cellCtx === ctx) $('#browse-note').textContent = err.message;
+  }
+}
+
+function renderBrowse() {
+  if (!state.browse) return;
+  const { media: m, decade } = state.cellCtx;
+  const typed = $('#search-q').value.trim();
+  const q = norm(typed);
+  // What Emby lists already, it lists first.
+  const owned = new Set((state.library ?? []).map(titleKey));
+  const shown = state.browse.filter((r) => !owned.has(titleKey(r)) && (!q || norm(r.title).includes(q))).slice(0, 40);
+  $('#browse-note').textContent = shown.length ? '' : typed ? `Nothing on TMDb from the ${decadeLong(decade)} matches “${typed}”.` : `Nothing on TMDb from the ${decadeLong(decade)}.`;
+  $('#browse-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: r.votes ? `${r.votes.toLocaleString()} votes` : undefined }, m)));
 }
 
 // EMBY-09: the library's titles from this decade, the criterion's genre first; typing narrows them.
@@ -769,6 +838,7 @@ async function loadLibrary(ctx) {
     if (state.cellCtx !== ctx) return;
     state.library = results;
     renderLibrary();
+    renderBrowse();
   } catch (err) {
     if (state.cellCtx === ctx) $('#library-note').textContent = err.message;
   }
@@ -784,7 +854,7 @@ function renderLibrary() {
   $('#library-results').replaceChildren(...shown.map((r) => resultRow({ ...r, note: [r.match && criterion, r.plays && `${r.plays} ${r.plays === 1 ? 'play' : 'plays'}`].filter(Boolean).join(', ') || undefined }, m)));
 }
 
-$('#search-q').addEventListener('input', renderLibrary);
+$('#search-q').addEventListener('input', () => { renderLibrary(); renderBrowse(); });
 
 const resultRow = (r, m) => el('li', {},
   el('button', { type: 'button', onclick: () => pick(r) },
@@ -866,6 +936,7 @@ async function prepare(raw) {
   delete item.emby;
   delete item.match;
   delete item.plays;
+  delete item.votes;
   // Fill IMDb id and airing span from TMDb before adding.
   if (item.tmdb && m !== 'music') {
     try { item = { ...item, ...stripEmpty(await api('GET', `/api/details?media=${m}&tmdb=${item.tmdb}`)) }; } catch { /* keep what search gave */ }

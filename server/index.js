@@ -43,6 +43,17 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
     return providers.emby;
   };
 
+  const tmdbMedia = (q) => {
+    const media = q.get('media');
+    model.assertMedia(media);
+    if (media === 'music') throw new HttpError(422, 'TMDb has movies and TV, not music.');
+    if (!providers.tmdb.configured) throw new HttpError(404, 'TMDb isn’t connected. Set TMDB_API_KEY.');
+    return media;
+  };
+  const tmdbCall = async (run) => {
+    try { return await run(); } catch (err) { throw new HttpError(502, `TMDb unreachable: ${err.message}`); }
+  };
+
   // One write at a time per profile, so two quick edits can't lose each other.
   const locks = new Map();
   function withProfile(id, mutate) {
@@ -188,6 +199,22 @@ export function createServer({ dir = dataDir(), providers = defaultProviders(dir
       const decades = (q.get('decades') ?? '').split(',').map(Number).filter((d) => Number.isInteger(d) && d % 10 === 0);
       const criteria = (q.get('criteria') ?? '').split(',').map((c) => c.trim()).filter(Boolean);
       return await emby().suggest(media, decades, criteria);
+    }],
+
+    // SUGGEST-02/04: TMDb's suggested titles for a movie or TV matrix, and suggested columns.
+    ['GET', /^\/api\/tmdb\/suggest$/, async (_m, _b, q) => {
+      const media = tmdbMedia(q);
+      const decades = (q.get('decades') ?? '').split(',').map(Number).filter((d) => Number.isInteger(d) && d % 10 === 0);
+      const criteria = (q.get('criteria') ?? '').split(',').map((c) => c.trim()).filter(Boolean);
+      return await tmdbCall(() => providers.tmdb.suggest(media, decades, criteria));
+    }],
+
+    // SUGGEST-06: TMDb's titles for a cell, before anything is typed.
+    ['GET', /^\/api\/tmdb\/browse$/, async (_m, _b, q) => {
+      const media = tmdbMedia(q);
+      const decade = Number(q.get('decade'));
+      if (!decade || decade % 10) throw new HttpError(422, 'browse needs a decade');
+      return await tmdbCall(() => providers.tmdb.browse(media, decade, q.get('criterion') ?? ''));
     }],
 
     // EMBY-10

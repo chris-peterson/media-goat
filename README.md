@@ -28,7 +28,7 @@ to `127.0.0.1`. Responses and images are cached under `data/cache/`.
 
 | Service | What media-goat uses it for | Auth | Limits and terms | Code |
 |---------|-----------------------------|------|------------------|------|
-| [TMDb API](https://developer.themoviedb.org) | Movie and TV search; details for a pick (IMDb id, a show's first and last aired years); backdrop and poster URLs | `TMDB_API_KEY`: a v3 key (sent as `api_key`) or a v4 read token (sent as a bearer header), told apart by length | Free for non-commercial use; the [terms](https://www.themoviedb.org/api-terms-of-use) require attribution wherever TMDb data is shown. The docs' TMDb page carries the line; the app does not, which is fine for personal use but needs revisiting before sharing it more widely | `server/providers/tmdb.js` |
+| [TMDb API](https://developer.themoviedb.org) | Movie and TV search; details for a pick (IMDb id, a show's first and last aired years); backdrop and poster URLs; suggestions and the add panel's list, from `discover` by genre or keyword and decade, most voted first | `TMDB_API_KEY`: a v3 key (sent as `api_key`) or a v4 read token (sent as a bearer header), told apart by length | Free for non-commercial use; the [terms](https://www.themoviedb.org/api-terms-of-use) require attribution wherever TMDb data is shown. The docs' TMDb page carries the line; the app does not, which is fine for personal use but needs revisiting before sharing it more widely | `server/providers/tmdb.js` |
 | TMDb images (`image.tmdb.org`) | The backdrop and poster files themselves, through `/api/image` | None | Same terms | `server/index.js` (`serveImage`, `serveArt`) |
 | [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) | Album search: release groups of primary type Album, never tracks | None, but a [meaningful User-Agent](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) naming the project is required | At most one request a second; a 503 means slow down. The provider queues requests and backs off | `server/providers/musicbrainz.js` |
 | [Emby](https://dev.emby.media) (your own server) | Matching picks to the library; playing a title on an Emby client; saving GOAT playlists; listing library titles, genres and play counts for a cell or the matrix editor | `EMBY_URL` and `EMBY_API_KEY` (sent as an `X-Emby-Token` header); optional `EMBY_USER`, the account for playlists of profiles with no same-named Emby user | Your server, on your network. The library is read whole and held in memory for five minutes; nothing from Emby is written to disk | `server/providers/emby.js` |
@@ -46,7 +46,11 @@ Not yet committed, so not in the spec:
 - An Emby plugin or launcher that runs on Apple TV as a home screen. The
   keyboard-driven grid is meant to carry over to a remote. (Playing on an
   Emby client from media-goat is in the spec: `EMBY-03`.)
-- Find similar and suggestions.
+- Find similar.
+- Music suggestions beyond Emby: MusicBrainz genre tags, ranked by
+  ListenBrainz listen counts.
+- IMDb's bulk datasets (genres and vote counts) as an offline suggestion
+  source.
 
 ## License
 
