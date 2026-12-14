@@ -19,7 +19,7 @@ export const STARTER_DECADES = {
 // Fields an entry may carry, in the order they are written to disk.
 export const ENTRY_FIELDS = [
   'title', 'artist', 'year', 'aired-from', 'aired-to',
-  'tmdb', 'imdb', 'mbid', 'backdrop', 'poster', 'added',
+  'tmdb', 'imdb', 'mbid', 'backdrop', 'poster', 'link', 'added',
 ];
 
 export class GoatError extends Error {
@@ -161,6 +161,15 @@ export function inDecade(media, item, decade) {
   return item.year >= lo && item.year <= hi;
 }
 
+const URL_FIELDS = ['backdrop', 'poster', 'link'];
+const isWebUrl = (s) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(s).protocol);
+  } catch {
+    return false;
+  }
+};
+
 export function cleanItem(media, raw) {
   // MATRIX-10: music entries are albums, never tracks.
   if (media === 'music' && raw.kind && raw.kind !== 'album') {
@@ -173,6 +182,10 @@ export function cleanItem(media, raw) {
     if (v === undefined || v === null || v === '') continue;
     item[f] = ['year', 'aired-from', 'aired-to', 'tmdb'].includes(f) ? Number(v) : String(v);
   }
+  // METADATA-09: art and links are web addresses, nothing a page could run.
+  for (const f of URL_FIELDS) {
+    if (item[f] != null && !isWebUrl(item[f])) throw new GoatError('bad-item', `${f} must be an http or https address`);
+  }
   if (!item.title) throw new GoatError('bad-item', 'an entry needs a title');
   // MATRIX-11: a show is a whole show with its airing span.
   if (media === 'tv' && item.year != null && item['aired-from'] == null) {
@@ -184,7 +197,7 @@ export function cleanItem(media, raw) {
 }
 
 /** Fields of an item worth keeping in a history event (MATRIX-09): who it was, not its art. */
-const SNAPSHOT_SKIP = new Set(['added', 'backdrop', 'poster']);
+const SNAPSHOT_SKIP = new Set(['added', 'backdrop', 'poster', 'link']);
 function snapshot(entry) {
   const out = {};
   for (const f of ENTRY_FIELDS) if (!SNAPSHOT_SKIP.has(f) && entry[f] !== undefined) out[f] = entry[f];

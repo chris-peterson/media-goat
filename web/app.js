@@ -178,7 +178,17 @@ function celebrate(target) {
 
 // ---- art ---------------------------------------------------------------------
 
-const proxied = (url) => (url ? `/api/image?src=${enc(url)}` : null);
+// Art from TMDb and the Cover Art Archive goes through the server's cache; art
+// at any other address (METADATA-09) loads straight from it.
+const ART_HOSTS = ['image.tmdb.org', 'coverartarchive.org'];
+const proxied = (url) => {
+  if (!url) return null;
+  try {
+    return ART_HOSTS.includes(new URL(url).hostname) ? `/api/image?src=${enc(url)}` : url;
+  } catch {
+    return null;
+  }
+};
 const coverUrl = (mbid) => `https://coverartarchive.org/release-group/${mbid}/front-500`;
 
 /** Candidate image URLs for an entry, best first (DISPLAY-04). */
@@ -755,7 +765,11 @@ function openAdd(ctx) {
   const what = { movie: 'Movies released', tv: 'Shows on the air', music: 'Albums released' }[m];
   $('#search-range').replaceChildren(`${what} `, el('strong', {}, `${lo}–${hi}`));
   const form = $('#manual-form');
-  for (const n of ['year', 'aired-from']) Object.assign(form.elements[n], { min: n === 'aired-from' ? 1920 : lo, max: hi });
+  form.reset();
+  yearGrid('year', decade);
+  yearGrid('aired-from', decade, { earlier: true });
+  $('#earlier').hidden = true;
+  Object.assign(form.elements['aired-from-earlier'], { min: 1920, max: lo - 1 });
   Object.assign(form.elements['aired-to'], { min: lo, max: 2100 });
   renderRankChoice();
   loadLibrary(ctx);
@@ -890,11 +904,32 @@ $('#search-form').addEventListener('submit', async (ev) => {
   $('#results').replaceChildren(...res.results.map((r) => resultRow(r, m)));
 });
 
+/** METADATA-08: the decade's ten years as one choice; for a show, "Before" opens a year field for one that started earlier. */
+function yearGrid(name, decade, { earlier = false } = {}) {
+  const chip = (value, label) => el('label', { class: 'year' }, el('input', { type: 'radio', name, value }), el('span', {}, label));
+  $(`#manual-form .year-grid[data-name="${name}"]`).replaceChildren(
+    ...(earlier ? [chip('earlier', `Before ${decade}`)] : []),
+    ...Array.from({ length: 10 }, (_, i) => chip(String(decade + i), String(decade + i))));
+}
+
+$('#manual-form').addEventListener('change', (ev) => {
+  if (ev.target.name !== 'aired-from') return;
+  const before = ev.target.value === 'earlier';
+  $('#earlier').hidden = !before;
+  ev.currentTarget.elements['aired-from-earlier'].required = before;
+});
+
 $('#manual-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const data = Object.fromEntries(new FormData(ev.target));
   const item = {};
-  for (const [k, v] of Object.entries(data)) if (v !== '' && !ev.target.elements[k].closest('label').hidden) item[k] = k === 'title' || k === 'artist' ? v : Number(v);
+  for (const input of ev.target.querySelectorAll('input')) {
+    if (!input.name || input.value === '' || input.closest('[hidden]')) continue;
+    if (input.type === 'radio' && !input.checked) continue;
+    item[input.name] = input.value;
+  }
+  if (item['aired-from'] === 'earlier') item['aired-from'] = item['aired-from-earlier'];
+  delete item['aired-from-earlier'];
+  for (const k of ['year', 'aired-from', 'aired-to']) if (item[k] != null) item[k] = Number(item[k]);
   pick(item);
 });
 
@@ -920,6 +955,14 @@ async function prepare(raw) {
   }
   return item;
 }
+
+const siteOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};
 
 const stripEmpty = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));
 
@@ -1162,6 +1205,8 @@ function renderTitle() {
     item.imdb && el('a', { href: `https://www.imdb.com/title/${item.imdb}/`, target: '_blank', rel: 'noopener' }, 'IMDb'),
     about.tmdbUrl && el('a', { href: about.tmdbUrl, target: '_blank', rel: 'noopener' }, 'TMDb'),
     item.mbid && el('a', { href: about.musicbrainzUrl ?? `https://musicbrainz.org/release-group/${item.mbid}`, target: '_blank', rel: 'noopener' }, 'MusicBrainz'),
+    // METADATA-09: a link entered by hand, named by its site.
+    item.link && el('a', { href: item.link, target: '_blank', rel: 'noopener' }, siteOf(item.link)),
   ].filter(Boolean);
   // An album's cover already fills the hero; a film or show's poster isn't shown anywhere else.
   const poster = m !== 'music' && el('span', { class: 'title-art', 'aria-hidden': 'true' });

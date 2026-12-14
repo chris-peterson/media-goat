@@ -81,7 +81,10 @@ story of how each GOAT got there.
    best-known albums from the decade, most listened first. With [Emby](emby.md), **In Emby**
    lists what you own. Typing narrows both lists; **Search** looks further,
    with movies and shows from TMDb and albums from MusicBrainz. With no TMDb
-   key, use **Enter it by hand**.
+   key, or for something no provider has, use **Enter it by hand**: the year
+   is one of the decade's ten (a show can also have started before it), and
+   **Link** and **Cover art** take web addresses for a page about it and its
+   art.
 3. Pick a result. It goes straight in.
 
 ### Suggestions

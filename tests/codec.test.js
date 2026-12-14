@@ -9,6 +9,7 @@ function sample() {
   m.addEntry(p, 'movie', 1990, 'most absurd', { title: 'Mars Attacks!', year: 1996, tmdb: 75, imdb: 'tt0116996' }, { now: '2026-01-01T00:00:00Z' });
   m.addEntry(p, 'tv', 2000, 'drama', { title: 'Show', 'aired-from': 2004 }, { now: '2026-01-02T00:00:00Z' });
   m.addEntry(p, 'music', 1970, 'rock', { title: 'Album', artist: 'Band', year: 1972, mbid: 'abc' }, { now: '2026-01-03T00:00:00Z' });
+  m.addEntry(p, 'music', 1970, 'rock', { title: 'Bootleg', artist: 'Band', year: 1974, link: 'https://example.com/b', poster: 'https://example.com/b.jpg' }, { now: '2026-01-04T00:00:00Z' });
   return p;
 }
 

@@ -49,7 +49,8 @@ matrix movie {
   | `artist` | Albums |
   | `tmdb`, `imdb` | Movies and shows |
   | `mbid` | Albums: the MusicBrainz release-group id |
-  | `backdrop`, `poster` | Art URLs, filled in by search |
+  | `backdrop`, `poster` | Art URLs, filled in by search, or the cover art entered by hand |
+  | `link` | A page about the pick, entered by hand; the title page links to it |
   | `added` | When it went in the stack |
 
 - **`history`** records each add, move and removal.

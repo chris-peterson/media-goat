@@ -247,6 +247,12 @@ Where an entry has an IMDb id, the system shall link to its IMDb page.
 #### `METADATA-07`
 The system shall send Wikidata and ListenBrainz a project User-Agent, run no more than three Wikidata queries at once, and wait out a 429 from either before retrying.
 
+
+#### `METADATA-08`
+When the user enters a pick by hand, the system shall offer its year as a choice among the cell's decade's ten years; for a show, the year it first aired may also be an earlier one.
+
+#### `METADATA-09`
+When the user enters a pick by hand, the system shall accept a link to a page about it and the address of its cover art, both http or https. The title page shall link to the page, and the cover art shall show wherever the pick's art does.
 ### `EMBY`
 Emby media server
 

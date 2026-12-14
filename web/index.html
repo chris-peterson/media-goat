@@ -102,9 +102,17 @@
         <form id="manual-form" class="manual">
           <label>Title <input name="title" required></label>
           <label data-for="music">Artist <input name="artist"></label>
-          <label data-for="movie music">Year <input name="year" type="number" min="1880" max="2100"></label>
-          <label data-for="tv">First aired <input name="aired-from" type="number" min="1920" max="2100"></label>
+          <!-- METADATA-08: a year is one of the cell's decade's ten; a show may have started earlier. -->
+          <fieldset data-for="movie music" class="years"><legend>Year</legend><div class="year-grid" data-name="year"></div></fieldset>
+          <fieldset data-for="tv" class="years">
+            <legend>First aired</legend>
+            <div class="year-grid" data-name="aired-from"></div>
+            <label id="earlier" hidden>Year it started <input name="aired-from-earlier" type="number" min="1920"></label>
+          </fieldset>
           <label data-for="tv">Last aired <input name="aired-to" type="number" min="1920" max="2100" placeholder="still on"></label>
+          <!-- METADATA-09 -->
+          <label>Link <input name="link" type="url" placeholder="https://"></label>
+          <label>Cover art <input name="poster" type="url" placeholder="https://"></label>
           <button>Continue</button>
         </form>
       </details>

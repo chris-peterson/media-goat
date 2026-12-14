@@ -5,7 +5,7 @@ Maintained by `/sextant:spec-status`.
 
 **Last audit:** 2026-12-12
 **Spec version:** root SPEC.md (unversioned)
-**Coverage:** 90 Covered, 0 Partial, 0 Missing/Contradicts
+**Coverage:** 92 Covered, 0 Partial, 0 Missing/Contradicts
 
 The first implementation pass covered the whole spec. `just test` holds a test
 for every category, and the samples test pins the committed jack/jill database.
@@ -21,7 +21,7 @@ for every category, and the samples test pins the committed jack/jill database.
 | TITLE-01..08 | 8 | All Covered | `server/model.js` (`appearances`), `server/index.js` (`/api/title`), `server/providers/tmdb.js` and `musicbrainz.js` (`about`), `web/app.js` (`openCell`, `showTitle`, `renderTitle`, `cellStack`, `moveIn`, `removeIn`, `drillTo`, `openSuggested`), `server/index.js` (`unheldItem`), `server/providers/musicbrainz.js` (`album`) |
 | STORE-01..05 | 5 | All Covered | `server/store.js` (`saveProfile`, `loadProfile`, `dataDir`), `server/kdl-codec.js` (`profileToKdl`, `kdlToProfile`) |
 | EMBY-01..17 | 17 | All Covered | `server/providers/emby.js` (`toEntry`, `matchKeys`, `find`, `title`, `discover`, `suggest`, `playCounts`, `criterionMatches`, `genres`, `sessions`, `play`, `userFor`, `savePlaylist`, `image`), `server/model.js` (`goatsInOrder`), `server/index.js` (`/api/emby/*` routes, `emby` on `/api/title`), `web/app.js` (`playTitle`, `playOn`, `loadLibrary`, `renderLibrary`, `renderEmbyGenres`, `#emby-playlist`, `ghostPlan`, `ghostCell`, `suggestedCell`). Verified against stubbed responses, a local fake server in the browser, and Emby 4.10.2: library, discovery, genres, clients, matching, and a movie playlist saved, replaced and deleted. Remote play and album playlists not yet tried live |
-| METADATA-01..07 | 7 | All Covered | `server/providers/tmdb.js` (`search`, `details`), `server/providers/musicbrainz.js` (`search`, `rateLimiter`), `server/providers/wikidata.js` (`query`), `server/providers/listenbrainz.js` (`post`), `server/providers/cache.js` (`createCache`), `web/app.js` (manual entry, `renderHero` IMDb link). TMDb and MusicBrainz both verified live |
+| METADATA-01..09 | 9 | All Covered | `server/providers/tmdb.js` (`search`, `details`), `server/providers/musicbrainz.js` (`search`, `rateLimiter`), `server/providers/wikidata.js` (`query`), `server/providers/listenbrainz.js` (`post`), `server/model.js` (`cleanItem` URL check), `web/app.js` (`yearGrid`, manual-form `submit`, `proxied`, `siteOf`), `server/providers/cache.js` (`createCache`), `web/app.js` (manual entry, `renderHero` IMDb link). TMDb and MusicBrainz both verified live |
 | SUGGEST-01..12 | 12 | All Covered | `server/suggest.js` (`criterionMatches`, `keywordOf`, `rankColumns`), `server/providers/tmdb.js` (`filterFor`, `discover`, `browse`, `suggest`), `server/providers/wikidata.js` (`genreNames`, `genreOf`, `catalog`, `labels`, `albums`, `browse`, `suggest`), `server/providers/listenbrainz.js` (`listens`), `server/index.js` (`/api/tmdb/*`, `/api/wikidata/*`), `web/app.js` (`suggestSources`, `loadSuggestions`, `ghostPlan`, `ghostSub`, `browseSource`, `loadBrowse`, `renderBrowse`). Verified with `tests/suggest.test.js` and `tests/wikidata.test.js`, and live against TMDb, Emby, Wikidata and ListenBrainz in the browser; keeping a TMDb ghost shares Emby's add path and wasn't tried live |
 
 ## How to use this file
@@ -35,6 +35,14 @@ different granularity, add `**Evidence pointers:** line` (or `anchor`, `file`,
 `directory`) to the metadata block above.
 
 ## Audit history
+
+### 2026-12-13 — METADATA-08..09 added
+
+Entering a pick by hand: the year is a choice among the decade's ten (a show
+may have started earlier), and a link and cover art can be given as web
+addresses. Cover art from other hosts loads in the browser directly; the
+server's image proxy still fetches only from TMDb and the Cover Art Archive.
+92 requirements, all Covered.
 
 ### 2026-12-13 — TITLE-08 and DISPLAY-15 added
 

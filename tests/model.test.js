@@ -91,6 +91,16 @@ test('MATRIX-10: music picks are albums, never tracks', () => {
   add(p, 'music', 1970, 'rock', { title: 'An Album', artist: 'Band', kind: 'album', year: 1971 });
 });
 
+test('METADATA-09: a hand-entered link and cover art are kept when they are web addresses', () => {
+  const p = fresh();
+  add(p, 'music', 1970, 'rock', { title: 'Bootleg', artist: 'Band', year: 1974, link: 'https://example.com/bootleg', poster: 'https://example.com/cover.jpg' });
+  const [e] = p.matrices.music.cells[0].entries;
+  assert.deepEqual([e.link, e.poster], ['https://example.com/bootleg', 'https://example.com/cover.jpg']);
+  assert.equal(p.matrices.music.cells[0].history[0].link, undefined, 'history keeps who it was, not its links');
+  assert.throws(() => add(p, 'music', 1970, 'rock', { title: 'Other', year: 1975, link: 'javascript:alert(1)' }), { code: 'bad-item' });
+  assert.throws(() => add(p, 'music', 1970, 'rock', { title: 'Other', year: 1975, poster: 'not a url' }), { code: 'bad-item' });
+});
+
 test('MATRIX-12: the same item can sit in several cells; not twice in one', () => {
   const p = fresh();
   const show = { title: 'Long Runner', 'aired-from': 1987, 'aired-to': 2003, tmdb: 5 };
